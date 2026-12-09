@@ -1,0 +1,1 @@
+﻿-- Structural placeholder only. Phase 1 defines no seed data.

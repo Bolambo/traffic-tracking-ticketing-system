@@ -39,14 +39,14 @@ The project owner explicitly authorised Phase 1 in the continuation request date
 
 - **Authorised by:** Project owner, via the continuation request
 - **Authorisation date:** 09/12/2026
-- **Scope/increment:** Next.js App Router foundation, TypeScript, Tailwind CSS, approved starting structure, environment placeholders, setup documentation and local run verification
-- **Files changed:** `.env.example`, `.gitignore`, `README.md`, `eslint.config.mjs`, `next.config.ts`, `package.json`, `package-lock.json`, `tsconfig.json`, `src/app/*`, `src/components/README.md`, `src/lib/supabase/README.md`, `src/modules/README.md`, and this status record
+- **Scope/increment:** Next.js App Router foundation, TypeScript, Tailwind CSS, structural placeholders for the complete approved starting tree, environment placeholders, setup documentation and local run verification
+- **Files changed:** `.env.example`, `.gitignore`, `README.md`, `eslint.config.mjs`, `next.config.ts`, `package.json`, `package-lock.json`, `tsconfig.json`, `src/app/*`, existing component/module/Supabase boundary READMEs, `.gitkeep` placeholders in 40 approved leaf directories, comment-only `supabase/seed.sql`, and this status record
 - **Database migrations:** None; database setup is outside Phase 1
-- **Tests/commands executed:** `npm install --no-audit --no-fund` (with npm cache redirected to the temporary directory); `npm run typecheck`; `npm run lint`; `npm run build`; `npm ls --depth=0`; `git diff --check`; `Invoke-WebRequest http://localhost:3000`
-- **Actual results:** Dependency install succeeded (353 packages); npm reported an ESLint peer-dependency override warning. TypeScript check passed, ESLint passed, and the production build passed with `/` and `/_not-found` statically generated. `npm ls --depth=0` exited successfully and listed three extraneous packages (`@emnapi/runtime`, `@img/sharp-wasm32`, `tslib`). `git diff --check` passed. The local HTTP request returned 200 and the response included the project title, Phase 1 label, and `.env.example` note. Codex visually inspected the page in Chrome and confirmed the project title, foundation label, framework cards, and environment note render correctly. `.env.example` is not ignored; `.env.local` is absent. Owner visual inspection and approval remain pending.
+- **Tests/commands executed:** Original `npm install --no-audit --no-fund` (npm cache redirected to the temporary directory); structural directory/placeholder verification; `npm run typecheck`; `npm run lint`; `npm run build`; `git diff --check`; `Invoke-WebRequest http://localhost:3000`
+- **Actual results:** Dependency install succeeded (353 packages); npm reported an ESLint peer-dependency override warning. On structural correction, all 40 expected leaf directories and their `.gitkeep` placeholders were present; `supabase/seed.sql` contains only a SQL comment. TypeScript check passed, ESLint passed, and the production build passed with `/` and `/_not-found` statically generated. The local HTTP request returned 200 and the response included the project title and Phase 1 label. No application, business, authentication, schema, migration, or test functionality was added. Phase 2 remains Not started. `.env.example` is not ignored; `.env.local` is absent. Owner approval remains pending.
 - **Local preview URL:** http://localhost:3000 (development server is running)
 - **Owner inspection notes:** Pending; open the preview URL and inspect the foundation landing page.
-- **Outstanding issues:** Owner visual inspection and approval are pending. npm install reported an ESLint peer-range override warning; lint and build pass with the generated scaffold versions.
+- **Outstanding issues:** Owner approval is pending. npm install reported an ESLint peer-range override warning; lint and build pass with the generated scaffold versions.
 - **Ready for owner review date:** 09/12/2026
 - **Owner approval decision/date:** Pending
 
@@ -71,3 +71,4 @@ For each authorised phase, record:
 
 - 09/12/2026 — Initial phase register prepared. All implementation phases remain Not started.
 - 09/12/2026 — Project owner authorised Phase 1. Foundation implementation started; later phases remain Not started.
+- 09/12/2026 — Added structural placeholders to match the approved Phase 1 starting tree; added no Phase 2 or later functionality.
