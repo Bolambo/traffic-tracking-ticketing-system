@@ -88,6 +88,8 @@ At the start of a task, read `docs/phase-status.md` and confirm the currently au
 
 A phase may be marked **Ready for owner review**, but only the project owner can mark it **Approved**. Codex must never self-approve a phase.
 
+Before beginning the next phase, verify that the preceding phase has explicit owner approval, record that approval, commit the completed phase locally, and confirm the working tree is clean. Do not begin the next phase until this commit gate is satisfied. This rule applies to all ten phases.
+
 ## Initial restriction
 
 Until the project owner explicitly authorises Phase 1, do not initialise Next.js, install packages, create application code, configure Supabase or begin implementation. The current pre-implementation work is limited to establishing and reviewing the repository governance documents.

@@ -31,6 +31,7 @@ This log records project decisions that must remain consistent during implementa
 | D-023 | Delivery target | Two-day academic MVP | Prioritise working core workflows; do not bypass acceptance criteria. |
 | D-024 | Roadmap authority | Roadmap Version 1.0 governs phase order and scope | Material changes require explicit owner approval and log entry. |
 | D-025 | Visual checkpoints | Inspect and test each meaningful increment locally | Do not defer inspection until the application is complete. |
+| D-026 | Phase progression commit gate | Every owner-approved phase must be committed locally and the working tree confirmed clean before the next phase begins | Keeps phase approvals and implementation checkpoints reviewable across all ten phases. Approved by the project owner on 09/12/2026. |
 
 ## Change request template
 

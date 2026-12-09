@@ -1,9 +1,9 @@
 # Phase Status and Approval Register
 
 **Roadmap:** `docs/implementation-roadmap.md` Version 1.0  
-**Current project state:** Phase 1 foundation is ready for owner review
-**Implementation status:** Ready for owner review
-**Current authorised implementation phase:** Phase 1 — Project foundation and environment
+**Current project state:** Phase 1 formally approved; completion commit pending
+**Implementation status:** Phase 1 approved; Phase 2 authorised but not started
+**Current authorised implementation phase:** Phase 2 — Database foundation and authentication (start pending Phase 1 commit gate)
 **Last updated:** 09/12/2026
 
 ## Status definitions
@@ -20,7 +20,7 @@ Only the project owner can mark a phase Approved.
 
 | Phase | Name | Status | Owner approval |
 |---|---|---|---|
-| 1 | Project foundation and environment | Ready for owner review | Pending |
+| 1 | Project foundation and environment | Approved | Approved 09/12/2026 |
 | 2 | Database foundation and authentication | Not started | Pending |
 | 3 | Application shell and main dashboard | Not started | Pending |
 | 4 | Road management and traffic monitoring | Not started | Pending |
@@ -33,7 +33,7 @@ Only the project owner can mark a phase Approved.
 
 ## Current checkpoint
 
-The project owner explicitly authorised Phase 1 in the continuation request dated 09/12/2026. The existing Git repository, `main` branch and `origin` remote were verified before implementation and remain in place. The Phase 1 foundation and developer checks are ready for owner inspection. Phase 2 and all later phases remain unauthorised. The owner must inspect and approve Phase 1 before it can be marked Approved or work can proceed.
+The project owner formally approved Phase 1 and authorised Phase 2 in a user instruction dated 09/12/2026. Phase 1 approval is recorded below; its final completion commit must be created and verified clean before Phase 2 starts. Phase 2 remains Not started until that gate is confirmed. Phases 3–10 remain unauthorised. The existing `main` branch and `origin` remote are preserved.
 
 ## Phase 1 evidence
 
@@ -43,12 +43,12 @@ The project owner explicitly authorised Phase 1 in the continuation request date
 - **Files changed:** `.env.example`, `.gitignore`, `README.md`, `eslint.config.mjs`, `next.config.ts`, `package.json`, `package-lock.json`, `tsconfig.json`, `src/app/*`, existing component/module/Supabase boundary READMEs, `.gitkeep` placeholders in 40 approved leaf directories, comment-only `supabase/seed.sql`, and this status record
 - **Database migrations:** None; database setup is outside Phase 1
 - **Tests/commands executed:** Original `npm install --no-audit --no-fund` (npm cache redirected to the temporary directory); structural directory/placeholder verification; `npm run typecheck`; `npm run lint`; `npm run build`; `git diff --check`; `Invoke-WebRequest http://localhost:3000`
-- **Actual results:** Dependency install succeeded (353 packages); npm reported an ESLint peer-dependency override warning. On structural correction, all 40 expected leaf directories and their `.gitkeep` placeholders were present; `supabase/seed.sql` contains only a SQL comment. TypeScript check passed, ESLint passed, and the production build passed with `/` and `/_not-found` statically generated. The local HTTP request returned 200 and the response included the project title and Phase 1 label. No application, business, authentication, schema, migration, or test functionality was added. Phase 2 remains Not started. `.env.example` is not ignored; `.env.local` is absent. Owner approval remains pending.
+- **Actual results:** Dependency install succeeded (353 packages); npm reported an ESLint peer-dependency override warning. On structural correction, all 40 expected leaf directories and their `.gitkeep` placeholders were present; `supabase/seed.sql` contains only a SQL comment. TypeScript check passed, ESLint passed, and the production build passed with `/` and `/_not-found` statically generated. The local HTTP request returned 200 and the response included the project title and Phase 1 label. No application, business, authentication, schema, migration, or test functionality was added. Phase 2 remains Not started. `.env.example` is not ignored; `.env.local` is absent. Owner approval is recorded below.
 - **Local preview URL:** http://localhost:3000 (development server is running)
-- **Owner inspection notes:** Pending; open the preview URL and inspect the foundation landing page.
-- **Outstanding issues:** Owner approval is pending. npm install reported an ESLint peer-range override warning; lint and build pass with the generated scaffold versions.
+- **Owner inspection notes:** Project owner formally approved Phase 1 in a user instruction dated 09/12/2026.
+- **Outstanding issues:** npm install reported an ESLint peer-range override warning; lint and build passed with the generated scaffold versions. No Phase 1 acceptance item remains open.
 - **Ready for owner review date:** 09/12/2026
-- **Owner approval decision/date:** Pending
+- **Owner approval decision/date:** Approved 09/12/2026; project owner explicitly approved Phase 1 and authorised Phase 2.
 
 ## Phase evidence template
 
@@ -72,3 +72,4 @@ For each authorised phase, record:
 - 09/12/2026 — Initial phase register prepared. All implementation phases remain Not started.
 - 09/12/2026 — Project owner authorised Phase 1. Foundation implementation started; later phases remain Not started.
 - 09/12/2026 — Added structural placeholders to match the approved Phase 1 starting tree; added no Phase 2 or later functionality.
+- 09/12/2026 — Project owner formally approved Phase 1 and authorised Phase 2. Phase 2 remains Not started until the Phase 1 completion commit is verified.
