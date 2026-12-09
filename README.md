@@ -1,44 +1,60 @@
 # Traffic Tracking and Ticketing Implementation System
 
-A web-based platform for traffic monitoring, incident reporting, and electronic traffic ticketing.
+An academic demonstration MVP for officer-submitted traffic observations and electronic ticketing in Enugu, Nigeria. The approved scope, architecture, and phase order are governed by the documents linked below.
 
-## Project overview
+## Governance
 
-The system is an academic demonstration MVP using Enugu, Enugu State, Nigeria, as its demonstration environment. It combines officer-submitted road-condition observations with electronic violation ticketing, manual payment recording and administrative reporting.
-
-Traffic conditions are calculated from valid officer-submitted reports. OpenStreetMap is used for map data only; it is not treated as a live traffic-data feed.
-
-## Project governance
-
-This repository is governed by the following documents:
-
-- [Codex project instructions](AGENTS.md)
-- [Implementation roadmap — Version 1.0](docs/implementation-roadmap.md)
+- [Project instructions](AGENTS.md)
+- [Implementation roadmap](docs/implementation-roadmap.md)
 - [Project charter](docs/project-charter.md)
-- [Engineering and maintainability standard](docs/engineering-standard.md)
-- [Phase status and approval register](docs/phase-status.md)
-- [Architecture and scope decision log](docs/decision-log.md)
+- [Engineering standard](docs/engineering-standard.md)
+- [Decision log](docs/decision-log.md)
+- [Phase status](docs/phase-status.md)
 
-Read these documents before beginning implementation. The roadmap controls phase sequence and project scope. The engineering standard controls implementation quality. The project owner approves phase completion and material changes.
+## Phase 1 foundation
 
-## Approved technology stack
+The application uses the Next.js App Router with TypeScript and Tailwind CSS. The current page is a foundation preview; authentication, database access, traffic operations, and ticketing are outside Phase 1.
 
-- Next.js App Router
-- TypeScript
-- Tailwind CSS
-- Supabase PostgreSQL and Supabase Auth
-- OpenStreetMap with Leaflet-compatible map rendering
-- Vercel
-- Git and GitHub
+### Requirements
 
-## Current status
+- Node.js 20.9 or later
+- npm
 
-Governance documentation is prepared for repository installation. Application implementation has not started. Do not begin a phase without explicit project-owner authorisation.
+### Install and run
 
-## Security
+```powershell
+npm ci
+npm run dev
+```
 
-Never commit real `.env` files, API keys, passwords, Supabase service-role credentials or other secrets. Use `.env.example` with placeholder values only.
+The development server uses port 3000 when it is available. If another project is using it, choose an unused port without stopping that process:
 
-## Scope limitations
+```powershell
+npm run dev -- --port 3001
+```
 
-The MVP does not provide automatic vehicle GPS tracking, sensor-based traffic measurement, ANPR, CCTV integration, guaranteed live traffic feeds, payment gateway processing or integration with official government enforcement systems. Demo fine values are not official penalties.
+Use the URL printed by Next.js in the terminal. To stop this project, press `Ctrl+C` in the terminal running its development server.
+
+### Environment placeholders
+
+`.env.example` lists the Supabase project URL and publishable key variable names with placeholders only. No Supabase credentials or database connection are required for the Phase 1 preview. When a later authorised phase requires Supabase, copy the file to `.env.local` and replace the placeholders with project values. Never put a secret key in a `NEXT_PUBLIC_` variable or commit `.env.local`.
+
+### Available checks
+
+```powershell
+npm run typecheck
+npm run lint
+npm run build
+```
+
+## Project structure
+
+```text
+src/
+  app/             Next.js routes, root layout, and global styles
+  components/      Shared presentation components
+  lib/supabase/    Supabase integration boundary (connection deferred)
+  modules/         Business modules, added as their phases are authorised
+```
+
+Feature-specific components, schemas, services, queries, and types belong with their business module. Add subfolders when a phase introduces real code for them; avoid empty folders and placeholder feature implementations.

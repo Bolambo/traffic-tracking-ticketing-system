@@ -1,9 +1,9 @@
 # Phase Status and Approval Register
 
 **Roadmap:** `docs/implementation-roadmap.md` Version 1.0  
-**Current project state:** Governance documents prepared; repository installation pending  
-**Implementation status:** Not started  
-**Current authorised implementation phase:** None  
+**Current project state:** Phase 1 foundation is ready for owner review
+**Implementation status:** Ready for owner review
+**Current authorised implementation phase:** Phase 1 — Project foundation and environment
 **Last updated:** 09/12/2026
 
 ## Status definitions
@@ -20,7 +20,7 @@ Only the project owner can mark a phase Approved.
 
 | Phase | Name | Status | Owner approval |
 |---|---|---|---|
-| 1 | Project foundation and environment | Not started | Pending |
+| 1 | Project foundation and environment | Ready for owner review | Pending |
 | 2 | Database foundation and authentication | Not started | Pending |
 | 3 | Application shell and main dashboard | Not started | Pending |
 | 4 | Road management and traffic monitoring | Not started | Pending |
@@ -33,7 +33,22 @@ Only the project owner can mark a phase Approved.
 
 ## Current checkpoint
 
-The governance pack is prepared for placement in the GitHub repository. No application code, package installation, Supabase schema or infrastructure setup is authorised by this status record.
+The project owner explicitly authorised Phase 1 in the continuation request dated 09/12/2026. The existing Git repository, `main` branch and `origin` remote were verified before implementation and remain in place. The Phase 1 foundation and developer checks are ready for owner inspection. Phase 2 and all later phases remain unauthorised. The owner must inspect and approve Phase 1 before it can be marked Approved or work can proceed.
+
+## Phase 1 evidence
+
+- **Authorised by:** Project owner, via the continuation request
+- **Authorisation date:** 09/12/2026
+- **Scope/increment:** Next.js App Router foundation, TypeScript, Tailwind CSS, approved starting structure, environment placeholders, setup documentation and local run verification
+- **Files changed:** `.env.example`, `.gitignore`, `README.md`, `eslint.config.mjs`, `next.config.ts`, `package.json`, `package-lock.json`, `tsconfig.json`, `src/app/*`, `src/components/README.md`, `src/lib/supabase/README.md`, `src/modules/README.md`, and this status record
+- **Database migrations:** None; database setup is outside Phase 1
+- **Tests/commands executed:** `npm install --no-audit --no-fund` (with npm cache redirected to the temporary directory); `npm run typecheck`; `npm run lint`; `npm run build`; `npm ls --depth=0`; `git diff --check`; `Invoke-WebRequest http://localhost:3000`
+- **Actual results:** Dependency install succeeded (353 packages); npm reported an ESLint peer-dependency override warning. TypeScript check passed, ESLint passed, and the production build passed with `/` and `/_not-found` statically generated. `npm ls --depth=0` exited successfully and listed three extraneous optional packages (`@emnapi/runtime`, `@img/sharp-wasm32`, `tslib`). `git diff --check` passed. The local HTTP request returned 200 and the response included the project title, Phase 1 label, and `.env.example` note. `.env.example` is not ignored; `.env.local` is absent. The embedded browser host was unavailable for Codex visual inspection, so owner visual inspection remains pending.
+- **Local preview URL:** http://localhost:3000 (development server is running)
+- **Owner inspection notes:** Pending; open the preview URL and inspect the foundation landing page.
+- **Outstanding issues:** Owner visual inspection and approval are pending. npm install reported an ESLint peer-range override warning; lint and build pass with the generated scaffold versions.
+- **Ready for owner review date:** 09/12/2026
+- **Owner approval decision/date:** Pending
 
 ## Phase evidence template
 
@@ -55,3 +70,4 @@ For each authorised phase, record:
 ## Change history
 
 - 09/12/2026 — Initial phase register prepared. All implementation phases remain Not started.
+- 09/12/2026 — Project owner authorised Phase 1. Foundation implementation started; later phases remain Not started.
