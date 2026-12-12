@@ -1,9 +1,10 @@
 # Phase Status and Approval Register
 
-**Roadmap:** `docs/implementation-roadmap.md` Version 1.0  
-**Current project state:** Phase 1 approved and committed; Phase 2 accepted by the owner, completion commit and push in progress
-**Implementation status:** Phase 2 Approved/Complete; Phase 3 remains Not started
-**Current authorised implementation phase:** Phase 2 — Database foundation and authentication
+**Governing roadmap:** `Traffic_Tracking_Ticketing_Implementation_Roadmap_v1.0.pdf` — Version 1.0
+**Repository roadmap copy:** `docs/implementation-roadmap.md` — Version 1.0
+**Current project state:** Phases 1–3 approved; Phase 3 completion commit and push authorized
+**Implementation status:** Phase 3 Approved/Complete
+**Current authorised implementation phase:** Phase 3 — Application shell and main dashboard (closure only)
 **Last updated:** 12/12/2026
 
 ## Status definitions
@@ -22,7 +23,7 @@ Only the project owner can mark a phase Approved.
 |---|---|---|---|
 | 1 | Project foundation and environment | Approved | Approved 09/12/2026 |
 | 2 | Database foundation and authentication | Approved | Approved 12/12/2026 |
-| 3 | Application shell and main dashboard | Not started | Pending |
+| 3 | Application shell and main dashboard | Approved | Approved 12/12/2026 |
 | 4 | Road management and traffic monitoring | Not started | Pending |
 | 5 | Traffic freshness and incident management | Not started | Pending |
 | 6 | Vehicle and offender management | Not started | Pending |
@@ -33,7 +34,7 @@ Only the project owner can mark a phase Approved.
 
 ## Current checkpoint
 
-The project owner formally approved Phase 1 and authorised Phase 2 in a user instruction dated 09/12/2026. Phase 1 completion commit `c9ad857` was verified on `main` with a clean working tree before Phase 2 began. The permanent commit gate is recorded in `AGENTS.md` and decision D-026. For Phase 2, the owner explicitly authorized the existing project `Oscar Project`, reference `esghtnxzxsnopsnfsbtl`, URL `https://esghtnxzxsnopsnfsbtl.supabase.co`; the local linked reference and URL host match. The Dashboard branch is labelled `main / PRODUCTION`; per the owner's direction, this label alone was not treated as evidence of a live customer-facing application. Before migration, read-only Dashboard SQL on this exact project found `auth.users = 0`, `public.profiles` absent, `supabase_migrations.schema_migrations` absent, and no application-owned public objects. The Auth page's “Total: 10 users (estimated)” was metadata only; it did not match Auth records. The existing Phase 2 migration was applied in a transaction through the Dashboard SQL Editor after the CLI could not initialize its remote login role; the migration ledger records `20261209000100`. The plain-SQL permission script completed as one transaction and ended with `ROLLBACK`. The owner subsequently reported a successful administrator invitation, email acceptance, password setup, login, and correct active Traffic Officer profile for John Aldric. Phase 3–10 remain Not started.
+The project owner formally approved Phase 1 and authorised Phase 2 in a user instruction dated 09/12/2026. Phase 1 completion commit `c9ad857` was verified on `main` with a clean working tree before Phase 2 began. Phase 2 was approved and pushed to `origin/main` as commit `a4171da53a79dbe69f9302346bce4c90867a91cb`; the owner then explicitly authorized Phase 3. The permanent commit gate is recorded in `AGENTS.md` and decision D-026. For Phase 2, the owner explicitly authorized the existing project `Oscar Project`, reference `esghtnxzxsnopsnfsbtl`, URL `https://esghtnxzxsnopsnfsbtl.supabase.co`; the local linked reference and URL host match. The Dashboard branch is labelled `main / PRODUCTION`; per the owner's direction, this label alone was not treated as evidence of a live customer-facing application. Before migration, read-only Dashboard SQL on this exact project found `auth.users = 0`, `public.profiles` absent, `supabase_migrations.schema_migrations` absent, and no application-owned public objects. The Auth page's “Total: 10 users (estimated)” was metadata only; it did not match Auth records. The existing Phase 2 migration was applied in a transaction through the Dashboard SQL Editor after the CLI could not initialize its remote login role; the migration ledger records `20261209000100`. The plain-SQL permission script completed as one transaction and ended with `ROLLBACK`. The owner subsequently reported a successful administrator invitation, email acceptance, password setup, login, and correct active Traffic Officer profile for John Aldric. Phase 4–10 remain Not started.
 
 ## Phase 1 evidence
 
@@ -90,6 +91,21 @@ The project owner formally approved Phase 1 and authorised Phase 2 in a user ins
 - **Files:** Phase 2 implementation and migration, setup/decision/status documentation, dependency-free unit tests, and `.gitignore` protection for local Supabase CLI metadata. `.env.local`, `supabase/.temp/`, `node_modules/`, and `.next/` are excluded from Git.
 - **Owner approval:** Phase 2 approved 12/12/2026. Phase 3 remains Not started.
 
+## Phase 3 evidence
+
+- **Authorised by:** Project owner, via the Phase 3 implementation instruction
+- **Authorisation date:** 12/12/2026
+- **Scope/increment:** Responsive application shell, role-aware active navigation, and database-backed dashboard query boundary with honest unavailable/empty/error states. Road, incident, ticket and payment workflows, migrations and map integration remain out of scope.
+- **Files changed:** `src/app/(dashboard)/layout.tsx`, `src/app/(dashboard)/dashboard/page.tsx`, `src/app/(dashboard)/dashboard/loading.tsx`, `src/app/(dashboard)/dashboard/error.tsx`, `src/app/layout.tsx`, `src/components/layout/application-header.tsx`, `src/components/layout/primary-navigation.tsx`, `src/modules/dashboard/components/dashboard-metric-card.tsx`, `src/modules/dashboard/components/dashboard-screen.tsx`, `src/modules/dashboard/queries/dashboard-overview.ts`, `src/modules/dashboard/types/dashboard.ts`, `src/modules/dashboard/utils/metric-display.ts`, `tests/unit/dashboard-metric-display.test.mjs`, and this status record.
+- **Database migrations:** None. The current schema has `profiles` only; the dashboard query checks that existing RLS-scoped relation and does not query missing later-phase tables.
+- **Tests/commands executed:** `node --experimental-strip-types --test tests/unit/*.test.mjs`; `npm run typecheck`; `npm run lint`; `npm run build`; HTTP smoke checks for `/login`, `/dashboard` and `/users`; `git diff --check` (after documentation update).
+- **Actual results:** Unit tests 11 passed, 0 failed; typecheck passed; lint passed; production build passed with `/dashboard` dynamic and protected; `/login` returned 200 and unauthenticated `/dashboard` and `/users` returned 307 to `/login`. The dashboard queries the existing RLS-scoped `profiles` relation to verify the database path. Operational sources unavailable in the current schema display “Unavailable”, never a fabricated zero. No operational data, user record, migration or later-phase workflow was added.
+- **Local preview URL:** http://localhost:3000/dashboard (sign in first; unauthenticated requests redirect to `/login`).
+- **Owner inspection notes:** The owner visually inspected the Administrator and Traffic Officer dashboards and confirmed that each displays the correct signed-in identity and role. Dashboard sections and unavailable-data states were accepted; the owner approved the Phase 3 design on 12/12/2026.
+- **Outstanding issues:** The current schema contains no roads, traffic reports, incidents, tickets or payments; related dashboard sections are honestly marked unavailable. The map is a reserved container without Leaflet/OpenStreetMap integration, as required until Phase 4. The named PDF is not present in the repository; implementation was reviewed against the checked-in `docs/implementation-roadmap.md` Version 1.0 and the owner's explicit Phase 3 requirements. Phase 4 remains Not started.
+- **Ready for owner review date:** 12/12/2026
+- **Owner approval decision/date:** Approved 12/12/2026 after owner visual inspection of Administrator and Traffic Officer dashboards; final checks and Git completion authorized.
+
 ## Phase evidence template
 
 For each authorised phase, record:
@@ -127,3 +143,5 @@ For each authorised phase, record:
 - 11/12/2026 — Corrected the callback to support Supabase's unchanged default `{{ .ConfirmationURL }}` invitation template. Default invite links verify at Supabase Auth and return session credentials in a browser fragment; the fragment is not sent to the app server. The callback now removes the fragment from history, submits it through a same-origin Server Action, validates the session and invited profile with Supabase, and stores SSR cookies. The setup guide no longer requires template editing or custom SMTP. Four fragment parser tests passed; typecheck, lint, build and diff check passed after regenerating Next route types. No invitation, account record, or database state was changed. Full acceptance remains blocked pending a fresh authorized invite or owner-approved recovery path for the already-clicked invitation.
 - 12/12/2026 — Centralized and unit-tested active-profile/role decisions used by login, protected-role guards and administrator account actions; added role-navigation tests. Eight Node tests, typecheck, lint and production build passed. No live email, user, Auth or database operation was performed. Phase 2 remains Blocked pending live invitation/password and account activation/access checks; Phase 3 remains Not started.
 - 12/12/2026 — Owner reported successful real invitation acceptance, password setup and Active Traffic Officer login for John Aldric. Reviewed Phase 2 auth/admin/RLS protections, reran eight unit tests, typecheck, lint, production build and unauthenticated route checks; updated account-state evidence and marked Phase 2 approved. No user or database records were changed. Phase 3 remains Not started.
+- 12/12/2026 — Owner authorized Phase 3 after confirming Phase 2 commit `a4171da53a79dbe69f9302346bce4c90867a91cb` was pushed. Built responsive shell, role-aware active navigation, dashboard query boundary and honest unavailable states; 11 unit tests, typecheck, lint and production build passed. Local preview is available; waiting for owner visual review. No Phase 4–10 functionality, migrations, commits or pushes were added.
+- 12/12/2026 — Owner visually approved the Administrator and Traffic Officer Phase 3 dashboards, including signed-in identity/role, dashboard sections and unavailable-data states. Phase 3 marked Approved/Complete; final tests, documentation check, commit and push authorized. Phase 4 remains Not started.

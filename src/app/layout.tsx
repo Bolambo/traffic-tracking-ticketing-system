@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Traffic Tracking and Ticketing",
-  description: "Secure account access for the traffic tracking and ticketing system.",
+  description: "Traffic monitoring and ticketing operations for Enugu.",
 };
 
 type RootLayoutProps = Readonly<{

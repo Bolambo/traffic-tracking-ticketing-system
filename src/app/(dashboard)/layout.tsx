@@ -1,7 +1,7 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { LogoutButton } from "@/modules/auth/components/logout-button";
+import { ApplicationHeader } from "@/components/layout/application-header";
+import { PrimaryNavigation } from "@/components/layout/primary-navigation";
 import { requireActiveProfile } from "@/modules/auth/services/authorization";
 import { getRoleNavigation } from "@/modules/auth/utils/role-navigation";
 
@@ -10,24 +10,21 @@ export default async function DashboardLayout({ children }: Readonly<{ children:
   const navigation = getRoleNavigation(profile.role);
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
-          <div>
-            <p className="font-semibold text-slate-950">Traffic Tracking and Ticketing</p>
-            <p className="mt-1 text-xs capitalize text-slate-500">Signed in as {profile.full_name} · {profile.role.replaceAll("_", " ")}</p>
+    <div className="min-h-screen bg-slate-100 text-slate-900">
+      <ApplicationHeader profile={profile} />
+      <div className="mx-auto grid max-w-screen-2xl gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-7 lg:px-8 lg:py-8">
+        <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:sticky lg:top-24">
+          <div className="hidden px-3 pb-3 pt-2 lg:block">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Workspace</p>
           </div>
-          <LogoutButton />
-        </div>
-      </header>
-      <div className="mx-auto grid max-w-7xl gap-8 px-5 py-8 sm:px-8 md:grid-cols-[210px_1fr]">
-        <nav aria-label="Primary navigation" className="flex gap-2 overflow-x-auto md:flex-col">
-          {navigation.map((item) => (
-            <Link className="shrink-0 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-white hover:text-blue-950" href={item.href} key={item.href}>
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+          <PrimaryNavigation items={navigation} />
+          <div className="mt-3 hidden rounded-xl bg-slate-50 px-3 py-3 lg:block">
+            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Current role</p>
+            <p className="mt-1 text-sm font-semibold capitalize text-slate-800">
+              {profile.role.replaceAll("_", " ")}
+            </p>
+          </div>
+        </aside>
         <main className="min-w-0">{children}</main>
       </div>
     </div>
