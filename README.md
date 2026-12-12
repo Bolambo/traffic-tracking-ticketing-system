@@ -11,13 +11,13 @@ An academic demonstration MVP for officer-submitted traffic observations and ele
 - [Decision log](docs/decision-log.md)
 - [Phase status](docs/phase-status.md)
 
-## Phase 1 foundation
+## Current implementation
 
-The application uses the Next.js App Router with TypeScript and Tailwind CSS. The current page is a foundation preview; authentication, database access, traffic operations, and ticketing are outside Phase 1.
+The application uses the Next.js App Router with TypeScript, Tailwind CSS, and Supabase Auth/PostgreSQL. Phase 2 implements account access and profile/role management. Traffic operations and ticketing are later-phase work.
 
 ### Requirements
 
-- Node.js 20.9 or later
+- Node.js `^22.13.0 || >=24.0.0`
 - npm
 
 ### Install and run
@@ -35,9 +35,9 @@ npm run dev -- --port 3001
 
 Use the URL printed by Next.js in the terminal. To stop this project, press `Ctrl+C` in the terminal running its development server.
 
-### Environment placeholders
+### Supabase environment
 
-`.env.example` lists the Supabase project URL and publishable key variable names with placeholders only. No Supabase credentials or database connection are required for the Phase 1 preview. When a later authorised phase requires Supabase, copy the file to `.env.local` and replace the placeholders with project values. Never put a secret key in a `NEXT_PUBLIC_` variable or commit `.env.local`.
+Copy `.env.example` to `.env.local` for a dedicated nonproduction Supabase project. The service-role/secret key is server-only. Never put a secret key in a `NEXT_PUBLIC_` variable or commit `.env.local`. Public registration must be disabled in Supabase Auth settings. Follow [`docs/supabase-phase-2-setup.md`](docs/supabase-phase-2-setup.md) to provision a first administrator and disposable role accounts.
 
 ### Available checks
 
