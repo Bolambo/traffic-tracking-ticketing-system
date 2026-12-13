@@ -68,3 +68,177 @@ Record actual results in `docs/phase-status.md`. Do not change the existing acco
 The dependency-free SQL permission check is in `supabase/tests/profiles_and_roles_check.sql`. It uses PostgreSQL `DO` assertions inside an explicit transaction and ends with `ROLLBACK`; it does not use pgTAP or another test framework. It was run in the Oscar Project Dashboard SQL Editor as one complete batch after verifying the exact project reference and applying the migration. At the time of that test, it returned without SQL error, and a subsequent read-only count query confirmed zero Auth users, zero profiles, and the one migration record. The SQL Editor displayed a `set_config` result row rather than individual `RAISE NOTICE` output. The script covers profile-trigger defaults, officer self-read, active-administrator reads, anonymous denial, authenticated write denial, last-active-administrator protection, and the approved Auth-user/profile cascade. This SQL check does not independently exercise application login/logout or live account deactivation.
 
 Normal account management must use deactivation. Do not delete Auth users through the application; the approved database cascade removes a linked profile only if its Auth user is deleted outside normal account management. If an invitation succeeds but assigning its profile details fails, the Auth user and trigger-created inactive profile are retained. The administrator receives a recovery message and must verify/correct the inactive profile before granting access; do not send a duplicate invitation or delete the account as cleanup.
+
+## Phase 4 roads and traffic reports
+
+The Phase 4 schema is represented by two additive migrations, in this order:
+
+1. supabase/migrations/20261212000100_create_roads.sql
+2. supabase/migrations/20261212000200_create_traffic_reports.sql
+
+These migrations add road records, role-scoped RLS, audit metadata, immutable officer reports, the server-authorized report submission function, and the current-road-condition view. They do not seed roads or reports and do not add an expiry or validity period. On 12/12/2026, the owner reported that both migrations were manually applied to `Oscar Project` (`esghtnxzxsnopsnfsbtl`) and verified the expected tables, enum, view, indexes, submit function, and RLS policies. Codex could not independently inspect the migration ledger or database schema during the follow-up, so this is owner-reported evidence and Phase 4 tracking remains unverified.
+
+### Supabase CLI access
+
+The official Supabase CLI is pinned as the project dev dependency `supabase@3.6.0` and is run with `npx supabase`. The installation follows the [official CLI guide](https://supabase.com/docs/guides/local-development/cli/getting-started). On the Windows development environment (Node.js v24.11.1, npm v11.6.2), npm initially could not verify the registry certificate; setting `NODE_OPTIONS=--use-system-ca` for the registry request succeeded without disabling TLS verification. The project reference stored in `supabase/.temp/project-ref` and the host parsed from `.env.local` both matched `esghtnxzxsnopsnfsbtl` on 12/12/2026; secret values were not displayed. The CLI reports v3.6.0. On 13/12/2026, the owner confirmed completing `npx supabase login`. The targeted migration-list command resolved `Oscar Project` and `esghtnxzxsnopsnfsbtl` (`production`), but then failed while initializing the login role with a transport error; the general project listing also failed with a CLI transport error. Remote migration history is still unverified. Never paste access tokens or database passwords into chat or commit them.
+
+After login, confirm project identity before any remote command:
+
+```powershell
+npx supabase projects list
+npx supabase migration list --remote=esghtnxzxsnopsnfsbtl
+```
+
+The first command must show **Oscar Project** with reference `esghtnxzxsnopsnfsbtl`. Do not continue if the identity differs. The second command is read-only. If it confirms that both already-applied Phase 4 versions are absent and the local files and remote objects match, use the command below and accept its ordinary confirmation prompt. If only one version is absent, pass only that version to `migration repair`; stop if the ledger differs from the expected state.
+
+```powershell
+npx supabase migration repair 20261212000100 20261212000200 --status applied --remote=esghtnxzxsnopsnfsbtl
+npx supabase migration list --remote=esghtnxzxsnopsnfsbtl
+```
+
+Never run `supabase db push` or either Phase 4 migration SQL file as part of this tracking repair. Official references: [CLI migration repair](https://supabase.com/docs/reference/cli/supabase-migration-repair) and [CLI migration list](https://supabase.com/docs/reference/cli/supabase-migration-list).
+
+Before further database work, verify the linked reference is the owner-authorized Oscar Project (esghtnxzxsnopsnfsbtl), inspect the actual `supabase_migrations.schema_migrations` schema and rows, confirm Phase 2 version 20261209000100 and determine whether Phase 4 versions 20261212000100 and 20261212000200 are recorded. Dashboard SQL Editor execution does not automatically update Supabase migration history. Reconcile only through the official tracking mechanism after inspecting its schema; do not blindly insert ledger rows or rerun either migration. Preserve all existing users and records; do not reset or drop the database.
+
+If CLI access is unavailable, run these read-only checks in the Dashboard SQL Editor for the exact project. First confirm the ledger exists and inspect its actual columns:
+
+```sql
+select to_regclass('supabase_migrations.schema_migrations') as migration_ledger;
+
+select column_name, data_type, ordinal_position
+from information_schema.columns
+where table_schema = 'supabase_migrations'
+  and table_name = 'schema_migrations'
+order by ordinal_position;
+```
+
+If the ledger exists and includes `version`, list only recorded versions:
+
+```sql
+select version
+from supabase_migrations.schema_migrations
+order by version;
+```
+
+If the schema is confirmed to match the two applied migration files and one or both Phase 4 versions are absent, the supported CLI history-only reconciliation is `supabase migration repair <version> --status applied --remote=esghtnxzxsnopsnfsbtl`, once per missing version. Supabase documents `migration repair` as updating migration history without applying migration SQL. Do not run `db push` to reapply manually executed SQL. Verify afterward with `supabase migration list --remote=esghtnxzxsnopsnfsbtl`. Official references: https://supabase.com/docs/guides/deployment/database-migrations and https://supabase.com/docs/reference/cli/supabase-migration-repair.
+
+The owner reports that the migrations have been applied. A subsequent SQL Editor attempt of `supabase/tests/roads_and_traffic_reports_check.sql` failed at the inactive-road assertion with SQLSTATE `22023`. The final `ROLLBACK` must not be assumed to have run. A read-only CLI residue query was attempted on 13/12/2026 but failed before SQL execution with a Supabase API transport error, so whether that failed editor run left committed fixture rows is unverified.
+
+To check for residue, first close/reconnect the failed SQL Editor session, then run this read-only query in a fresh SQL Editor tab on the exact Oscar Project. It returns matching records only; do not delete any results. An empty result means no committed rows with these test fixture identities/codes were found:
+
+```sql
+with fixture_users(id, email) as (
+  values
+    ('40000000-0000-4000-8000-000000000001'::uuid, 'phase4-admin@example.test'),
+    ('40000000-0000-4000-8000-000000000002'::uuid, 'phase4-officer@example.test'),
+    ('40000000-0000-4000-8000-000000000003'::uuid, 'phase4-finance@example.test'),
+    ('40000000-0000-4000-8000-000000000004'::uuid, 'phase4-inactive@example.test')
+),
+fixture_road_codes(road_code) as (
+  values
+    ('TST-ROAD-A'), ('TST-ROAD-B'), ('TST-ROAD-OLD'), ('TST-INVALID'),
+    ('TST-OFFICER'), ('TST-FINANCE'), ('TST-INACTIVE')
+),
+residue as (
+  select 'auth.users'::text as object_name, u.id::text as record_id, coalesce(u.email, '') as details
+  from auth.users u
+  join fixture_users f on u.id = f.id or lower(u.email) = lower(f.email)
+
+  union all
+
+  select 'public.profiles', p.id::text, coalesce(p.email, '')
+  from public.profiles p
+  join fixture_users f on p.id = f.id or lower(p.email) = lower(f.email)
+
+  union all
+
+  select 'public.roads', r.id::text, concat_ws(' | ', r.road_code, r.name, r.area)
+  from public.roads r
+  where upper(btrim(r.road_code)) in (select road_code from fixture_road_codes)
+     or r.id = '49999999-0000-4000-8000-000000000001'::uuid
+
+  union all
+
+  select 'public.traffic_reports', tr.id::text,
+         concat_ws(' | ', r.road_code, tr.condition::text, tr.reporting_officer_id::text, tr.submitted_at::text)
+  from public.traffic_reports tr
+  join public.roads r on r.id = tr.road_id
+  where upper(btrim(r.road_code)) in (select road_code from fixture_road_codes)
+)
+select *
+from residue
+order by object_name, record_id;
+```
+
+If any rows appear, stop; review them with the owner and do not delete them as test cleanup without separate authorization. This query detects committed fixture residue. Closing/reconnecting the failed SQL Editor session also discards any uncommitted transaction that the editor may still hold.
+
+Before any future test run, check every fixed fixture identity and road code for conflicts with this read-only precheck in the Dashboard SQL Editor or through the authenticated CLI:
+
+```sql
+with fixture_users(id, email) as (
+  values
+    ('40000000-0000-4000-8000-000000000001'::uuid, 'phase4-admin@example.test'),
+    ('40000000-0000-4000-8000-000000000002'::uuid, 'phase4-officer@example.test'),
+    ('40000000-0000-4000-8000-000000000003'::uuid, 'phase4-finance@example.test'),
+    ('40000000-0000-4000-8000-000000000004'::uuid, 'phase4-inactive@example.test')
+),
+fixture_road_codes(road_code) as (
+  values
+    ('TST-ROAD-A'), ('TST-ROAD-B'), ('TST-ROAD-OLD'), ('TST-INVALID'),
+    ('TST-OFFICER'), ('TST-FINANCE'), ('TST-INACTIVE')
+),
+fixture_checks as (
+  select
+    'auth/profile'::text as fixture_type,
+    u.id::text as fixture_key,
+    u.email as fixture_value,
+    exists (
+      select 1 from auth.users a
+      where a.id = u.id or lower(a.email) = lower(u.email)
+    ) as auth_conflict,
+    exists (
+      select 1 from public.profiles p
+      where p.id = u.id or lower(p.email) = lower(u.email)
+    ) as profile_conflict,
+    null::boolean as road_conflict
+  from fixture_users u
+
+  union all
+
+  select
+    'road_code', null::text, c.road_code,
+    null::boolean, null::boolean,
+    exists (
+      select 1 from public.roads r
+      where upper(btrim(r.road_code)) = c.road_code
+    )
+  from fixture_road_codes c
+
+  union all
+
+  select
+    'road_id', '49999999-0000-4000-8000-000000000001', 'invalid-road-reference sentinel',
+    null::boolean, null::boolean,
+    exists (
+      select 1 from public.roads r
+      where r.id = '49999999-0000-4000-8000-000000000001'::uuid
+    )
+)
+select *
+from fixture_checks
+order by fixture_type, fixture_key nulls last, fixture_value;
+```
+
+The precheck must return 12 rows: four `auth/profile`, seven `road_code`, and one `road_id`; every non-null conflict flag must be `false`. If any flag is true, do not run the fixture test until the owner resolves the collision.
+
+The failed inactive-road assertion had selected `TST-ROAD-OLD` as the authenticated Traffic Officer. The `roads_select_active_or_administrator` RLS policy hides that inactive road from the officer, so the subquery returned `NULL`. `submit_traffic_report` checks null road/condition arguments first and raises `22023` before its inactive-road branch raises `23503`. The test is corrected to capture the road ID under `service_role` into a transaction-local setting and pass that non-null ID in the officer assertion. The migration's validation order and RLS policy are unchanged. This correction has not been run against the database.
+
+Once the residue query returns no rows and the fixture precheck is clear, execute the complete corrected test file as a single unit. The authenticated CLI supports a SQL file, or the owner can paste the **entire** file into the Dashboard SQL Editor and run it once:
+
+```powershell
+npx supabase db query --remote=esghtnxzxsnopsnfsbtl --file supabase/tests/roads_and_traffic_reports_check.sql
+```
+
+Do not add `--read-only`: the script deliberately inserts and updates only inside its explicit transaction, ending in `ROLLBACK`. Do not select or execute statements individually. Expected evidence is a successful command with no raised assertion errors (the SQL Editor may display the `PASS:` notices and final `ROLLBACK`; a CLI may not relay notices). Rerun the fixture precheck after the test and confirm all conflict flags remain false; that establishes the rollback left no fixture records. The current-condition comparisons use `IS DISTINCT FROM`, and the report-identity/timestamp assertion explicitly rejects a null timestamp so null values cannot silently satisfy the test. This assertion hardening was statically reviewed on 12/12/2026 but has not yet been executed against the database. Do not treat an unexecuted script as a passed test.
+
+For the visual test, an administrator must enter a road identifier, name, area and coordinates verified for that specific location. No Enugu coordinates are preloaded. A Traffic Officer can then submit an observation for the active road; the report timestamp and officer identity come from the database function, and the dashboard reflects the latest observation. Phase 5 freshness and expiry behavior is not part of these migrations.

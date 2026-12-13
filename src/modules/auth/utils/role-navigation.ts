@@ -11,12 +11,22 @@ const dashboardNavigation: readonly RoleNavigationItem[] = [
 
 const administratorNavigation: readonly RoleNavigationItem[] = [
   ...dashboardNavigation,
+  { href: "/roads", label: "Road management" },
   { href: "/users", label: "User management" },
+];
+
+const trafficOfficerNavigation: readonly RoleNavigationItem[] = [
+  ...dashboardNavigation,
+  { href: "/reports/new", label: "Submit traffic report" },
 ];
 
 export function getRoleNavigation(role: AppRole): readonly RoleNavigationItem[] {
   if (role === "administrator") {
     return administratorNavigation;
+  }
+
+  if (role === "traffic_officer") {
+    return trafficOfficerNavigation;
   }
 
   return dashboardNavigation;
