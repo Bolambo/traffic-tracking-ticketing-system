@@ -29,15 +29,30 @@ export type RoadRow = {
 
 export type TrafficCondition = "free_flowing" | "moderate" | "heavy" | "blocked";
 
+export type TrafficReportFreshnessStatus =
+  | "fresh"
+  | "becoming_outdated"
+  | "expired"
+  | "unknown";
+
+export type TrafficReportCalculatedFreshnessStatus = Exclude<TrafficReportFreshnessStatus, "unknown">;
+
 export type TrafficReportRow = {
   id: string;
   road_id: string;
   condition: TrafficCondition;
   submitted_at: string;
+  validity_minutes: number;
+  expires_at: string;
   reporting_officer_id: string;
   description: string | null;
   is_demo: boolean;
 };
+
+export type TrafficReportSummaryRow = Pick<
+  TrafficReportRow,
+  "id" | "road_id" | "condition" | "submitted_at" | "reporting_officer_id" | "description" | "is_demo"
+>;
 
 export type RoadConditionStatusRow = Omit<
   RoadRow,
@@ -47,6 +62,53 @@ export type RoadConditionStatusRow = Omit<
   latest_report_at: string | null;
   latest_reporter_id: string | null;
   is_demo: boolean;
+  current_report_id: string | null;
+  current_report_at: string | null;
+  current_reporter_id: string | null;
+  current_is_demo: boolean;
+  freshness_status: TrafficReportFreshnessStatus;
+  latest_report_freshness: TrafficReportFreshnessStatus;
+  next_transition_at: string | null;
+  evaluated_at: string;
+};
+
+export type TrafficReportFreshnessRow = TrafficReportRow & {
+  evaluated_at: string;
+  freshness_status: TrafficReportCalculatedFreshnessStatus;
+  next_transition_at: string | null;
+};
+
+export type TrafficSettingsRow = {
+  setting_id: number;
+  default_validity_minutes: number;
+  backfill_cutoff_at: string;
+};
+
+export type TrafficIncidentType =
+  | "accident"
+  | "vehicle_breakdown"
+  | "road_obstruction"
+  | "road_closure"
+  | "other_traffic_disruption";
+
+export type TrafficIncidentStatus = "active" | "resolved";
+
+export type TrafficIncidentRow = {
+  id: string;
+  road_id: string;
+  road_code: string;
+  road_name: string;
+  incident_type: TrafficIncidentType;
+  description: string;
+  reporting_officer_id: string;
+  reporting_officer_name: string;
+  reported_at: string;
+  status: TrafficIncidentStatus;
+  resolved_at: string | null;
+  resolved_by: string | null;
+  resolved_by_name: string | null;
+  resolution_notes: string | null;
+  evidence_paths: string[];
 };
 
 export type Database = {
@@ -94,6 +156,8 @@ export type Database = {
           road_id: string;
           condition: TrafficCondition;
           submitted_at?: string;
+          validity_minutes: number;
+          expires_at: string;
           reporting_officer_id: string;
           description?: string | null;
           is_demo?: boolean;
@@ -101,10 +165,30 @@ export type Database = {
         Update: Partial<TrafficReportRow>;
         Relationships: [];
       };
+      traffic_settings: {
+        Row: TrafficSettingsRow;
+        Insert: {
+          setting_id?: number;
+          default_validity_minutes?: number;
+          backfill_cutoff_at?: string;
+        };
+        Update: Partial<TrafficSettingsRow>;
+        Relationships: [];
+      };
+      traffic_incidents: {
+        Row: TrafficIncidentRow;
+        Insert: Partial<TrafficIncidentRow> & Pick<TrafficIncidentRow, "road_id" | "road_code" | "road_name" | "incident_type" | "description" | "reporting_officer_id" | "reporting_officer_name" | "reported_at">;
+        Update: Partial<TrafficIncidentRow>;
+        Relationships: [];
+      };
     };
     Views: {
       road_condition_status: {
         Row: RoadConditionStatusRow;
+        Relationships: [];
+      };
+      traffic_report_freshness: {
+        Row: TrafficReportFreshnessRow;
         Relationships: [];
       };
     };
@@ -129,10 +213,41 @@ export type Database = {
         };
         Returns: string;
       };
+      set_default_traffic_validity: {
+        Args: { p_validity_minutes: number };
+        Returns: number;
+      };
+      traffic_report_freshness_at: {
+        Args: {
+          p_submitted_at: string;
+          p_validity_minutes: number;
+          p_expires_at: string;
+          p_evaluated_at: string;
+        };
+        Returns: TrafficReportCalculatedFreshnessStatus;
+      };
+      create_traffic_incident: {
+        Args: {
+          p_road_id: string;
+          p_incident_type: TrafficIncidentType;
+          p_description: string;
+        };
+        Returns: string;
+      };
+      add_traffic_incident_evidence: {
+        Args: { p_incident_id: string; p_evidence_paths: string[] };
+        Returns: string[];
+      };
+      resolve_traffic_incident: {
+        Args: { p_incident_id: string; p_resolution_notes?: string | null };
+        Returns: string;
+      };
     };
     Enums: {
       app_role: AppRole;
       traffic_condition: TrafficCondition;
+      traffic_incident_type: TrafficIncidentType;
+      traffic_incident_status: TrafficIncidentStatus;
     };
     CompositeTypes: { [_ in never]: never };
   };

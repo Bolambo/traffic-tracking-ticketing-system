@@ -1,8 +1,10 @@
-import type { TrafficReportRow } from "@/types/database";
+import type { TrafficReportFreshnessRow } from "@/types/database";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { DashboardActivity, DashboardMetricKey, DashboardOverview, DashboardQueryResult } from "../types/dashboard";
 import { countRoadConditions } from "@/modules/roads/utils/current-condition";
 import { toTrafficReportDisplay } from "@/modules/roads/utils/traffic-report-display";
+import type { AppRole } from "@/types/database";
+import { getActiveIncidentDashboardData } from "@/modules/incidents/queries/incidents";
 
 function unavailable(message: string): DashboardQueryResult<never> {
   return { state: "unavailable", message };
@@ -14,8 +16,8 @@ function failed(message: string): DashboardQueryResult<never> {
 
 function unavailableOverview(message: string): DashboardOverview {
   const roadResult = failed(message);
-  const incidentResult = unavailable("Incident records are not part of Phase 4.");
-  const ticketResult = unavailable("Ticket and payment records are not part of Phase 4.");
+  const incidentResult = unavailable("Incident data could not be loaded with the road dashboard.");
+  const ticketResult = unavailable("Ticket and payment records are scheduled for later phases.");
   const metrics: Record<DashboardMetricKey, DashboardQueryResult<number | string>> = {
     monitoredRoads: roadResult,
     freeFlowingRoads: roadResult,
@@ -59,12 +61,9 @@ function formatTimestamp(value: string) {
 }
 
 function createUnavailableModuleResults() {
-  const incident = unavailable("Incident records are not part of Phase 4.");
-  const tickets = unavailable("Ticket records are not part of Phase 4.");
+  const tickets = unavailable("Ticket records are scheduled for later phases.");
 
   return {
-    activeIncidents: incident,
-    activeIncidentSummary: incident,
     totalTickets: tickets,
     paidTickets: tickets,
     unpaidTickets: tickets,
@@ -74,7 +73,7 @@ function createUnavailableModuleResults() {
   };
 }
 
-export async function getDashboardOverview(): Promise<DashboardOverview> {
+export async function getDashboardOverview(role: AppRole): Promise<DashboardOverview> {
   try {
     const supabase = await createSupabaseServerClient();
     const { data: roads, error: roadError } = await supabase
@@ -84,21 +83,21 @@ export async function getDashboardOverview(): Promise<DashboardOverview> {
       .order("name", { ascending: true });
 
     if (roadError || !roads) {
-      return unavailableOverview("Road and traffic data could not be loaded. Confirm the Phase 4 migrations are applied and retry.");
+      return unavailableOverview("Road and traffic data could not be loaded. Confirm the Phase 4 and Phase 5 migrations are applied and retry.");
     }
 
     const reportsResult = roads.length === 0
-      ? { data: [] as TrafficReportRow[], error: null }
+      ? { data: [] as TrafficReportFreshnessRow[], error: null }
       : await supabase
-          .from("traffic_reports")
-          .select("id, road_id, condition, submitted_at, reporting_officer_id, description, is_demo")
+          .from("traffic_report_freshness")
+          .select("id, road_id, condition, submitted_at, validity_minutes, expires_at, reporting_officer_id, description, is_demo, evaluated_at, freshness_status, next_transition_at")
           .in("road_id", roads.map((road) => road.id))
           .order("submitted_at", { ascending: false })
           .order("id", { ascending: false })
           .limit(10);
 
     if (reportsResult.error || !reportsResult.data) {
-      return unavailableOverview("Traffic observations could not be loaded. Confirm the Phase 4 migrations are applied and retry.");
+      return unavailableOverview("Traffic observations could not be loaded. Confirm the Phase 5 freshness migration is applied and retry.");
     }
 
     const latestReports = reportsResult.data;
@@ -125,6 +124,15 @@ export async function getDashboardOverview(): Promise<DashboardOverview> {
       ? formatTimestamp(latestReport.submitted_at)
       : noReportsMessage;
     const modules = createUnavailableModuleResults();
+    const incidents = role === "finance_officer"
+      ? unavailable("Incident information is not available to Finance Officers.")
+      : await getActiveIncidentDashboardData();
+    const activeIncidentCount: DashboardQueryResult<number> = incidents.state === "available"
+      ? { state: "available", data: incidents.data.count }
+      : incidents;
+    const activeIncidentSummary: DashboardOverview["activeIncidentSummary"] = incidents.state === "available"
+      ? { state: "available", data: incidents.data.incidents }
+      : incidents;
 
     return {
       metrics: {
@@ -134,7 +142,7 @@ export async function getDashboardOverview(): Promise<DashboardOverview> {
         heavyRoads: { state: "available", data: counts.heavy },
         blockedRoads: { state: "available", data: counts.blocked },
         expiredOrUnknownRoads: { state: "available", data: counts.unknown },
-        activeIncidents: modules.activeIncidents,
+        activeIncidents: activeIncidentCount,
         totalTickets: modules.totalTickets,
         paidTickets: modules.paidTickets,
         unpaidTickets: modules.unpaidTickets,
@@ -147,12 +155,12 @@ export async function getDashboardOverview(): Promise<DashboardOverview> {
       },
       lastDataUpdate: { state: "available", data: latestUpdateMessage },
       roadConditions: { state: "available", data: roads },
-      activeIncidentSummary: modules.activeIncidentSummary,
+      activeIncidentSummary,
       recentTickets: modules.recentTickets,
       recentPayments: modules.recentPayments,
       recentActivity: { state: "available", data: recentActivity },
     };
   } catch {
-    return unavailableOverview("Dashboard data could not be loaded. Confirm that Supabase is configured and the Phase 4 migrations are applied.");
+    return unavailableOverview("Dashboard data could not be loaded. Confirm that Supabase is configured and the Phase 4 and Phase 5 migrations are applied.");
   }
 }

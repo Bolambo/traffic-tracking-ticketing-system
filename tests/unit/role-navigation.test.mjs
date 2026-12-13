@@ -3,11 +3,13 @@ import { test } from "node:test";
 
 import { getRoleNavigation } from "../../src/modules/auth/utils/role-navigation.ts";
 
-test("administrator navigation includes user management", () => {
+test("administrator navigation includes management, settings and incidents", () => {
   assert.deepEqual(getRoleNavigation("administrator"), [
     { href: "/dashboard", label: "Overview" },
     { href: "/roads", label: "Road management" },
     { href: "/users", label: "User management" },
+    { href: "/settings/traffic", label: "Traffic settings" },
+    { href: "/incidents", label: "Incidents" },
   ]);
 });
 
@@ -15,6 +17,7 @@ test("traffic officer navigation includes observation submission only", () => {
   assert.deepEqual(getRoleNavigation("traffic_officer"), [
     { href: "/dashboard", label: "Overview" },
     { href: "/reports/new", label: "Submit traffic report" },
+    { href: "/incidents", label: "Incidents" },
   ]);
 });
 

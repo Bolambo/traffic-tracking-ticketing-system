@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 
 import type { RoadConditionStatusRow } from "@/types/database";
 import { formatObservationAge, formatRoadCondition, formatRoadTimestamp } from "../utils/road-display";
+import { FreshnessStatusBadge } from "./freshness-status-badge";
 import { RoadActivationForm } from "./road-activation-form";
 import { RoadsMap } from "./roads-map";
 
@@ -31,6 +32,9 @@ export function RoadDirectory({ roads }: { roads: readonly RoadConditionStatusRo
     condition: road.current_condition,
     latestReportAt: road.latest_report_at,
     isDemo: road.is_demo,
+    freshnessStatus: road.freshness_status,
+    latestReportFreshness: road.latest_report_freshness,
+    evaluatedAt: road.evaluated_at,
   }));
 
   return (
@@ -84,6 +88,10 @@ export function RoadDirectory({ roads }: { roads: readonly RoadConditionStatusRo
                     <span className="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-900">
                       {formatRoadCondition(road.current_condition)}
                     </span>
+                    <FreshnessStatusBadge status={road.freshness_status} />
+                    {road.freshness_status === "unknown" && road.latest_report_freshness === "expired" ? (
+                      <FreshnessStatusBadge prefix="Latest observation" status="expired" />
+                    ) : null}
                   </div>
                   <h3 className="mt-3 text-lg font-semibold text-slate-950">{road.name}</h3>
                   <p className="mt-1 text-sm text-slate-600">{road.area}{road.road_type ? " · " + road.road_type : ""}</p>
@@ -91,7 +99,7 @@ export function RoadDirectory({ roads }: { roads: readonly RoadConditionStatusRo
                   <dl className="mt-4 grid gap-3 text-xs sm:grid-cols-2 xl:grid-cols-4">
                     <div><dt className="text-slate-500">Latitude</dt><dd className="mt-1 font-medium text-slate-800">{road.latitude.toFixed(6)}</dd></div>
                     <div><dt className="text-slate-500">Longitude</dt><dd className="mt-1 font-medium text-slate-800">{road.longitude.toFixed(6)}</dd></div>
-                    <div><dt className="text-slate-500">Latest report</dt><dd className="mt-1 font-medium text-slate-800">{formatRoadTimestamp(road.latest_report_at)} · {formatObservationAge(road.latest_report_at)}</dd></div>
+                    <div><dt className="text-slate-500">Latest report</dt><dd className="mt-1 font-medium text-slate-800">{formatRoadTimestamp(road.latest_report_at)} · {formatObservationAge(road.latest_report_at, new Date(road.evaluated_at))}</dd></div>
                     <div><dt className="text-slate-500">Report source</dt><dd className="mt-1 font-medium text-slate-800">{road.latest_report_at ? (road.is_demo ? "Demo" : "Officer-submitted") : "No report"}</dd></div>
                   </dl>
                 </div>

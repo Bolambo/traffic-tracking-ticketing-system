@@ -1,8 +1,12 @@
 import type { DashboardOverview, DashboardQueryResult } from "../types/dashboard";
+import Link from "next/link";
 import { DashboardMetricCard } from "./dashboard-metric-card";
 import { RoadsMap } from "@/modules/roads/components/roads-map";
 import { TrafficReportNote } from "@/modules/roads/components/traffic-report-note";
+import { FreshnessStatusBadge } from "@/modules/roads/components/freshness-status-badge";
+import { TrafficFreshnessRefresh } from "./traffic-freshness-refresh";
 import { formatObservationAge, formatRoadCondition, formatRoadTimestamp } from "@/modules/roads/utils/road-display";
+import { getIncidentTypeLabel } from "@/modules/incidents/utils/incident-display";
 
 function SectionHeading({ eyebrow, title, detail }: { eyebrow: string; title: string; detail?: string }) {
   return (
@@ -77,8 +81,14 @@ function RoadConditionList({ result }: { result: DashboardOverview["roadConditio
               {formatRoadCondition(road.current_condition)}
             </span>
           </div>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <FreshnessStatusBadge prefix="Current freshness" status={road.freshness_status} />
+            {road.freshness_status === "unknown" && road.latest_report_freshness === "expired" ? (
+              <FreshnessStatusBadge prefix="Latest observation" status="expired" />
+            ) : null}
+          </div>
           <div className="mt-3 flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-slate-600">
-            <span>{road.latest_report_at ? formatRoadTimestamp(road.latest_report_at) + " · " + formatObservationAge(road.latest_report_at) : "No observation submitted"}</span>
+            <span>{road.latest_report_at ? formatRoadTimestamp(road.latest_report_at) + " · " + formatObservationAge(road.latest_report_at, new Date(road.evaluated_at)) : "No observation submitted"}</span>
             <span>{road.latest_report_at ? (road.is_demo ? "Demo observation" : "Officer-submitted") : "Source unavailable"}</span>
           </div>
         </li>
@@ -110,11 +120,40 @@ function RecentTrafficActivity({ result }: { result: DashboardOverview["recentAc
               {formatRoadCondition(activity.condition)} on {activity.roadName}
             </p>
             <p className="mt-1 text-xs text-slate-500">{activity.roadCode} · {activity.isDemo ? "Demo observation" : "Officer-submitted"}</p>
+            <div className="mt-2"><FreshnessStatusBadge status={activity.freshnessStatus} /></div>
             <TrafficReportNote description={activity.description} />
           </div>
           <time className="text-xs text-slate-600" dateTime={activity.submittedAt}>
-            {formatRoadTimestamp(activity.submittedAt)} · {formatObservationAge(activity.submittedAt)}
+            {formatRoadTimestamp(activity.submittedAt)} · {formatObservationAge(activity.submittedAt, new Date(activity.evaluatedAt))}
           </time>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ActiveIncidentSummary({ result }: { result: DashboardOverview["activeIncidentSummary"] }) {
+  if (result.state !== "available") {
+    return <UnavailableState result={result} title="Active incident summary could not be loaded" />;
+  }
+
+  if (result.data.length === 0) {
+    return (
+      <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-5 py-7 text-center">
+        <p className="font-semibold text-slate-800">No active incidents</p>
+        <p className="mt-2 text-sm text-slate-600">New officer or administrator reports will appear here.</p>
+      </div>
+    );
+  }
+
+  return (
+    <ul className="divide-y divide-slate-200">
+      {result.data.map((incident) => (
+        <li className="py-4 first:pt-0 last:pb-0" key={incident.id}>
+          <p className="text-sm font-semibold text-slate-900">{getIncidentTypeLabel(incident.incident_type)} · {incident.road_code} · {incident.road_name}</p>
+          <p className="mt-1 line-clamp-2 text-sm text-slate-700">{incident.description}</p>
+          <p className="mt-2 text-xs text-slate-500">Reported by {incident.reporting_officer_name} · {formatRoadTimestamp(incident.reported_at)}</p>
+          <Link className="mt-2 inline-block text-xs font-semibold text-teal-800 hover:underline" href={`/incidents/${incident.id}`}>View incident</Link>
         </li>
       ))}
     </ul>
@@ -132,8 +171,11 @@ const summaryMetrics = [
 ] as const;
 
 export function DashboardScreen({ overview }: { overview: DashboardOverview }) {
+  const refreshRoads = overview.roadConditions.state === "available" ? overview.roadConditions.data : [];
+
   return (
     <div className="space-y-8 pb-10">
+      <TrafficFreshnessRefresh roads={refreshRoads} />
       <header className="flex flex-col gap-3 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.14em] text-teal-800">Operations overview</p>
@@ -183,6 +225,9 @@ export function DashboardScreen({ overview }: { overview: DashboardOverview }) {
                 condition: road.current_condition,
                 latestReportAt: road.latest_report_at,
                 isDemo: road.is_demo,
+                freshnessStatus: road.freshness_status,
+                latestReportFreshness: road.latest_report_freshness,
+                evaluatedAt: road.evaluated_at,
                 }))}
               />
             ) : (
@@ -210,6 +255,9 @@ export function DashboardScreen({ overview }: { overview: DashboardOverview }) {
                 <dd className="mt-1 text-sm font-semibold text-slate-800">
                   {overview.latestTrafficReport.state === "available" ? overview.latestTrafficReport.data : "Unavailable"}
                 </dd>
+                {overview.recentActivity.state === "available" && overview.recentActivity.data[0] ? (
+                  <div className="mt-2"><FreshnessStatusBadge status={overview.recentActivity.data[0].freshnessStatus} /></div>
+                ) : null}
                 <TrafficReportNote
                   description={overview.latestTrafficReportDescription.state === "available"
                     ? overview.latestTrafficReportDescription.data
@@ -230,7 +278,7 @@ export function DashboardScreen({ overview }: { overview: DashboardOverview }) {
       <section aria-label="Incident summary" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
         <SectionHeading eyebrow="Incident watch" title="Active incidents" />
         <div className="mt-4">
-          <UnavailableState result={overview.activeIncidentSummary} title="Incident records are not available yet" />
+          <ActiveIncidentSummary result={overview.activeIncidentSummary} />
         </div>
       </section>
 

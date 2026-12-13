@@ -1,5 +1,6 @@
 import type { RoadConditionStatusRow } from "@/types/database";
 import type { TrafficReportDisplay } from "@/modules/roads/utils/traffic-report-display";
+import type { IncidentDashboardEntry } from "@/modules/incidents/queries/incidents";
 
 export type DashboardQueryResult<T> =
   | { state: "available"; data: T }
@@ -25,7 +26,7 @@ export type DashboardOverview = {
   latestTrafficReportDescription: DashboardQueryResult<string | null>;
   lastDataUpdate: DashboardQueryResult<string>;
   roadConditions: DashboardQueryResult<readonly RoadConditionStatusRow[]>;
-  activeIncidentSummary: DashboardQueryResult<string>;
+  activeIncidentSummary: DashboardQueryResult<readonly IncidentDashboardEntry[]>;
   recentTickets: DashboardQueryResult<readonly string[]>;
   recentPayments: DashboardQueryResult<readonly string[]>;
   recentActivity: DashboardQueryResult<readonly DashboardActivity[]>;

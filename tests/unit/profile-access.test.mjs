@@ -25,3 +25,11 @@ test("inactive or missing profiles never pass active-role authorization", () => 
     assert.equal(hasActiveRole(null, role), false);
   }
 });
+
+test("traffic settings role guard allows only an active Administrator", () => {
+  assert.equal(hasActiveRole({ role: "administrator", is_active: true }, "administrator"), true);
+  assert.equal(hasActiveRole({ role: "traffic_officer", is_active: true }, "administrator"), false);
+  assert.equal(hasActiveRole({ role: "finance_officer", is_active: true }, "administrator"), false);
+  assert.equal(hasActiveRole({ role: "administrator", is_active: false }, "administrator"), false);
+  assert.equal(hasActiveRole(null, "administrator"), false);
+});

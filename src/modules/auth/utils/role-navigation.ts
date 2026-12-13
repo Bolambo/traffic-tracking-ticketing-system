@@ -13,11 +13,14 @@ const administratorNavigation: readonly RoleNavigationItem[] = [
   ...dashboardNavigation,
   { href: "/roads", label: "Road management" },
   { href: "/users", label: "User management" },
+  { href: "/settings/traffic", label: "Traffic settings" },
+  { href: "/incidents", label: "Incidents" },
 ];
 
 const trafficOfficerNavigation: readonly RoleNavigationItem[] = [
   ...dashboardNavigation,
   { href: "/reports/new", label: "Submit traffic report" },
+  { href: "/incidents", label: "Incidents" },
 ];
 
 export function getRoleNavigation(role: AppRole): readonly RoleNavigationItem[] {

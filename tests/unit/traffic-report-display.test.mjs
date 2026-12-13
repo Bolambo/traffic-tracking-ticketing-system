@@ -13,6 +13,8 @@ test("traffic report display keeps its road, condition, timestamp, and note toge
     id: "report-1",
     condition: "heavy",
     submitted_at: "2026-12-13T10:15:00.000Z",
+    evaluated_at: "2026-12-13T10:18:00.000Z",
+    freshness_status: "becoming_outdated",
     description: "Queue building near the junction",
     is_demo: false,
   }, road);
@@ -23,6 +25,8 @@ test("traffic report display keeps its road, condition, timestamp, and note toge
     roadCode: "OG-01",
     condition: "heavy",
     submittedAt: "2026-12-13T10:15:00.000Z",
+    evaluatedAt: "2026-12-13T10:18:00.000Z",
+    freshnessStatus: "becoming_outdated",
     description: "Queue building near the junction",
     isDemo: false,
   });
@@ -38,6 +42,8 @@ test("missing or whitespace-only descriptions render no note section", () => {
     id: "report-2",
     condition: "free_flowing",
     submitted_at: "2026-12-13T10:20:00.000Z",
+    evaluated_at: "2026-12-13T10:20:00.000Z",
+    freshness_status: "fresh",
     is_demo: false,
   };
 

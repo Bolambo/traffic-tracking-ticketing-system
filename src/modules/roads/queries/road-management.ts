@@ -1,7 +1,8 @@
 import "server-only";
 
-import type { RoadConditionStatusRow, RoadRow, TrafficReportRow } from "@/types/database";
+import type { RoadConditionStatusRow, RoadRow, TrafficReportFreshnessRow } from "@/types/database";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getRoadHistoryPageCount, ROAD_HISTORY_PAGE_SIZE } from "../utils/road-history-pagination";
 
 export type RoadQueryResult<T> =
   | { state: "available"; data: T }
@@ -16,12 +17,12 @@ export async function getRoadDirectory(): Promise<RoadQueryResult<RoadConditionS
       .order("name", { ascending: true });
 
     if (error) {
-      return { state: "error", message: "Road records could not be loaded. Check the Phase 4 database migrations." };
+      return { state: "error", message: "Road records could not be loaded. Check the Phase 4 and Phase 5 database migrations." };
     }
 
     return { state: "available", data };
   } catch {
-    return { state: "error", message: "Road records could not be loaded. Check the Phase 4 database migrations." };
+    return { state: "error", message: "Road records could not be loaded. Check the Phase 4 and Phase 5 database migrations." };
   }
 }
 
@@ -56,34 +57,45 @@ export async function getRoadConditionById(roadId: string): Promise<RoadQueryRes
       .maybeSingle();
 
     if (error) {
-      return { state: "error", message: "Road condition could not be loaded. Check the Phase 4 database migrations." };
+      return { state: "error", message: "Road condition could not be loaded. Check the Phase 4 and Phase 5 database migrations." };
     }
 
     return { state: "available", data };
   } catch {
-    return { state: "error", message: "Road condition could not be loaded. Check the Phase 4 database migrations." };
+    return { state: "error", message: "Road condition could not be loaded. Check the Phase 4 and Phase 5 database migrations." };
   }
 }
 
-export async function getLatestTrafficReportByRoadId(roadId: string): Promise<RoadQueryResult<TrafficReportRow | null>> {
+export async function getTrafficReportHistoryByRoadId(
+  roadId: string,
+  page: number,
+): Promise<RoadQueryResult<{ reports: TrafficReportFreshnessRow[]; totalCount: number; page: number }>> {
   try {
     const supabase = await createSupabaseServerClient();
-    const { data, error } = await supabase
-      .from("traffic_reports")
-      .select("id, road_id, condition, submitted_at, reporting_officer_id, description, is_demo")
+    const selectHistoryPage = (requestedPage: number) => supabase
+      .from("traffic_report_freshness")
+      .select("id, road_id, condition, submitted_at, validity_minutes, expires_at, reporting_officer_id, description, is_demo, evaluated_at, freshness_status, next_transition_at", { count: "exact" })
       .eq("road_id", roadId)
       .order("submitted_at", { ascending: false })
       .order("id", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+      .range((requestedPage - 1) * ROAD_HISTORY_PAGE_SIZE, requestedPage * ROAD_HISTORY_PAGE_SIZE - 1);
 
-    if (error) {
-      return { state: "error", message: "The latest traffic observation could not be loaded." };
+    let selectedPage = page;
+    let query = await selectHistoryPage(selectedPage);
+    const totalCount = query.count ?? 0;
+    const pageCount = getRoadHistoryPageCount(totalCount);
+    if (pageCount > 0 && selectedPage > pageCount) {
+      selectedPage = pageCount;
+      query = await selectHistoryPage(selectedPage);
     }
 
-    return { state: "available", data };
+    if (query.error || !query.data) {
+      return { state: "error", message: "Traffic observation history could not be loaded." };
+    }
+
+    return { state: "available", data: { reports: query.data, totalCount, page: selectedPage } };
   } catch {
-    return { state: "error", message: "The latest traffic observation could not be loaded." };
+    return { state: "error", message: "Traffic observation history could not be loaded." };
   }
 }
 

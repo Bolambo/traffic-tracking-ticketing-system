@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import type { Map as LeafletMapInstance } from "leaflet";
 
 import { formatObservationAge } from "../utils/road-display";
+import { getTrafficFreshnessPresentation } from "../utils/traffic-freshness";
+import type { TrafficReportFreshnessStatus } from "@/types/database";
 
 export type RoadMapPoint = {
   id: string;
@@ -16,6 +18,9 @@ export type RoadMapPoint = {
   condition?: string;
   latestReportAt?: string | null;
   isDemo?: boolean;
+  freshnessStatus: TrafficReportFreshnessStatus;
+  latestReportFreshness: TrafficReportFreshnessStatus;
+  evaluatedAt: string;
 };
 
 const mapAttribution = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>';
@@ -48,15 +53,21 @@ function markerPopupContent(point: RoadMapPoint): HTMLElement {
     ? point.condition.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase())
     : "Unknown";
   condition.textContent = `Condition: ${label}`;
+  const freshness = document.createElement("p");
+  const status = point.freshnessStatus;
+  freshness.textContent = `Freshness: ${getTrafficFreshnessPresentation(status).label}`;
+  if (status === "unknown" && point.latestReportFreshness === "expired") {
+    freshness.textContent += " · latest observation expired";
+  }
   const source = point.latestReportAt
     ? (point.isDemo ? "Demo observation" : "Officer-submitted observation")
     : "No observation recorded";
   const sourceLine = document.createElement("p");
   sourceLine.textContent = point.latestReportAt
-    ? source + " · " + formatObservationAge(point.latestReportAt)
+    ? source + " · " + formatObservationAge(point.latestReportAt, new Date(point.evaluatedAt))
     : source;
 
-  content.append(title, area, condition, sourceLine);
+  content.append(title, area, condition, freshness, sourceLine);
   return content;
 }
 
