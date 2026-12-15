@@ -12,6 +12,8 @@ const dashboardNavigation: readonly RoleNavigationItem[] = [
 const administratorNavigation: readonly RoleNavigationItem[] = [
   ...dashboardNavigation,
   { href: "/roads", label: "Road management" },
+  { href: "/vehicles", label: "Vehicle registry" },
+  { href: "/offenders", label: "Offender registry" },
   { href: "/users", label: "User management" },
   { href: "/settings/traffic", label: "Traffic settings" },
   { href: "/incidents", label: "Incidents" },
@@ -20,6 +22,8 @@ const administratorNavigation: readonly RoleNavigationItem[] = [
 const trafficOfficerNavigation: readonly RoleNavigationItem[] = [
   ...dashboardNavigation,
   { href: "/reports/new", label: "Submit traffic report" },
+  { href: "/vehicles", label: "Vehicle registry" },
+  { href: "/offenders", label: "Offender registry" },
   { href: "/incidents", label: "Incidents" },
 ];
 

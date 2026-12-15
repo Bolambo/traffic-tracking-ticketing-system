@@ -11,6 +11,34 @@ export type ProfileRow = {
   updated_at: string;
 };
 
+export type OffenderRow = {
+  id: string;
+  full_name: string;
+  phone: string | null;
+  address: string | null;
+  driver_license_number: string | null;
+  notes: string | null;
+  created_by: string;
+  updated_by: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type VehicleRow = {
+  id: string;
+  registration_number: string;
+  vehicle_type: string;
+  make: string | null;
+  model: string | null;
+  colour: string | null;
+  offender_id: string | null;
+  notes: string | null;
+  created_by: string;
+  updated_by: string;
+  created_at: string;
+  updated_at: string;
+};
+
 export type RoadRow = {
   id: string;
   road_code: string;
@@ -128,6 +156,40 @@ export type Database = {
         };
         Update: Partial<ProfileRow>;
         Relationships: [];
+      };
+      offenders: {
+        Row: OffenderRow;
+        Insert: {
+          full_name: string;
+          phone?: string | null;
+          address?: string | null;
+          driver_license_number?: string | null;
+          notes?: string | null;
+        };
+        Update: Partial<Pick<OffenderRow, "full_name" | "phone" | "address" | "driver_license_number" | "notes">>;
+        Relationships: [];
+      };
+      vehicles: {
+        Row: VehicleRow;
+        Insert: {
+          registration_number: string;
+          vehicle_type: string;
+          make?: string | null;
+          model?: string | null;
+          colour?: string | null;
+          offender_id?: string | null;
+          notes?: string | null;
+        };
+        Update: Partial<Pick<VehicleRow, "registration_number" | "vehicle_type" | "make" | "model" | "colour" | "offender_id" | "notes">>;
+        Relationships: [
+          {
+            foreignKeyName: "vehicles_offender_id_fkey";
+            columns: ["offender_id"];
+            isOneToOne: false;
+            referencedRelation: "offenders";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       roads: {
         Row: RoadRow;
