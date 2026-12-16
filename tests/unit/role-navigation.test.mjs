@@ -10,6 +10,7 @@ test("administrator navigation includes roads, vehicle/offender registries and e
     { href: "/vehicles", label: "Vehicle registry" },
     { href: "/offenders", label: "Offender registry" },
     { href: "/users", label: "User management" },
+    { href: "/violations", label: "Violation management" },
     { href: "/settings/traffic", label: "Traffic settings" },
     { href: "/incidents", label: "Incidents" },
   ]);

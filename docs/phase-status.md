@@ -2,10 +2,10 @@
 
 **Governing roadmap:** `Traffic_Tracking_Ticketing_Implementation_Roadmap_v1.0.pdf` — Version 1.0
 **Repository roadmap copy:** `docs/implementation-roadmap.md` — Version 1.0
-**Current project state:** Phases 1–6 approved/complete; Phases 7–10 not started
-**Implementation status:** Phase 6 Approved/Complete — owner closure authorized 15/12/2026
-**Current authorised implementation phase:** Phase 6 — Vehicle and Offender Management
-**Last updated:** 15/12/2026
+**Current project state:** Phases 1–6 approved/complete; Phase 7 in progress; Phases 8–10 not started
+**Implementation status:** Phase 7 In Progress — Increment 2: Administrator Violation Management (owner-approved; inactive Administrator check outstanding)
+**Current authorised implementation phase:** Phase 7 — Violations and Electronic Ticketing
+**Last updated:** 16/12/2026
 
 ## Status definitions
 
@@ -27,14 +27,24 @@ Only the project owner can mark a phase Approved.
 | 4 | Road management and traffic monitoring | Approved/Complete | Approved 13/12/2026 |
 | 5 | Traffic freshness and incident management | Approved/Complete | Owner approved 13/12/2026 |
 | 6 | Vehicle and offender management | Approved/Complete | Owner acceptance and closure authorized 15/12/2026 |
-| 7 | Violation management and electronic ticketing | Not started | Pending |
+| 7 | Violation management and electronic ticketing | In Progress | Owner authorized 15/12/2026; Increment 2 approved 16/12/2026 |
 | 8 | Payments and receipts | Not started | Pending |
 | 9 | Reports, analytics and audit management | Not started | Pending |
 | 10 | Testing, security, deployment and defence | Not started | Pending |
 
 ## Current checkpoint
 
-The project owner approved Phase 5, which is Complete and pushed as `6c4046719eeaed910f171f5e96993352f5bae0c8`. The owner authorized Phase 6 on 14/12/2026 and confirmed the registry workflows and role restrictions in the consolidated Phase 6 record. The owner reports that the Phase 6 migration was applied, migration history was repaired and verified, and the complete rollback-only registry test ran without a reported SQL error through its final `ROLLBACK`. Individual PASS notices were not captured; this record makes no per-assertion notice claim. The repository has six SQL migration files: the Phase 2 baseline plus five Phase 4–6 migrations. The owner reports the five later migrations are synchronized, and the Phase 2 baseline had previously been confirmed applied and recorded. Phase 6 is Approved/Complete under the owner's conditional closure instruction dated 15/12/2026. D-037–D-040 remain unchanged. Phase 7 remains Not Started. Phase 5's rollback-only SQL tests were not independently executed in the final review and are not claimed as passed.
+The project owner approved Phase 5, which is Complete and pushed as `6c4046719eeaed910f171f5e96993352f5bae0c8`. Phase 6 is Approved/Complete under the owner's conditional closure instruction dated 15/12/2026; its commit `bc01c0b7f088d9eebaf9535fd48a7b204047a3b2` was verified at the start of Phase 7 work with a clean `main` branch. The owner reports that the Phase 6 migration was applied, migration history was repaired and verified, and the complete rollback-only registry test ran without a reported SQL error through its final `ROLLBACK`; individual PASS notices were not captured. Phase 7 was authorized by the owner on 15/12/2026. Increment 1 added the violation configuration database foundation and its rollback-only SQL permission test. On 16/12/2026, the authenticated VS Code Supabase CLI confirmed Oscar Project (esghtnxzxsnopsnfsbtl), showed only migration 20261215000100_create_violation_types.sql in the dry-run, and applied that migration; the CLI labeled the project environment production. Remote verification confirmed public.violation_types, both expected indexes, its audit trigger, enabled RLS, three Administrator-only policies, expected grants, and all seven local and remote migration versions aligned. The corrected complete rollback-only SQL test returned without a SQL error; individual PASS notices were not separately captured. A read-only post-test check found zero fixture rows in auth.users, public.profiles, and public.violation_types. The test correction changed the invalid-name fixture from a non-null string to NULL. Local checks passed: node --test (74/74), npm run typecheck, npm run lint, and npm run build. D-041–D-044 record the approved Phase 7 business decisions. Phase 8 remains Not Started. Phase 5's rollback-only SQL tests were not independently executed in the final review and are not claimed as passed. Phase 7 remains In Progress. Increment 1 database foundation is complete and owner-verified; Increment 2 Administrator Violation Management is complete and owner-approved on 16/12/2026. Inactive Administrator access was not tested because no inactive test account was available. Phase 8 remains Not Started.
+
+### Phase 7 Increment 2 implementation record — 16/12/2026
+
+- **Scope:** Administrator Violation Management only. No database migration or Phase 7 ticket workflow was added.
+- **Pages:** `/violations` lists configured categories with name search, pagination, description, NGN fine and active status; `/violations/new` creates a category; `/violations/[violationId]/edit` edits the current configuration. Administrators can activate or deactivate a category after confirmation. No delete operation is provided.
+- **Validation and persistence:** Server validation enforces the existing database limits for name, description and non-negative `numeric(12,2)` fine amounts. Case-insensitive duplicate-name errors are explained. Existing database triggers continue to own audit metadata.
+- **Authorization:** Each page and all three Server Actions require an active Administrator. Queries and writes use the signed-in Supabase server client; existing RLS, grants and audit trigger remain in force. No service-role client is used.
+- **Automated checks:** `node --test` passed 87/87 tests; `npm run typecheck`, `npm run lint`, and `npm run build` passed. Tests cover validation, search/pagination, amount/status display, duplicate/error handling, role denials, route/action guards, pending/error/success UI states and confirmation behavior. These local tests do not substitute for live database or signed-in browser checks.
+- **Preview and owner verification:** The owner visually inspected the Administrator interface and confirmed successful live checks for category creation, listing/display, editing, activation/deactivation, fine display, case-insensitive duplicate rejection, and access denial for Traffic Officers and Finance Officers. Inactive Administrator access was not tested because an inactive test account was unavailable. Separately, an unauthenticated request to the local `/violations` route returned HTTP 307 to `/login`.
+- **Phase boundary:** Increment 2 is owner-approved. Phase 7 remains In Progress pending inactive Administrator verification and later Phase 7 work. Phase 8 remains Not Started.
 
 ## Phase 1 evidence
 
@@ -195,6 +205,24 @@ The project owner approved Phase 5, which is Complete and pushed as `6c4046719ee
 - **Decision log:** No new decision was required; D-037–D-040 were not changed.
 - **Phase status:** Phase 6 Approved/Complete under the owner's conditional closure instruction dated 15/12/2026. Phase 7 remains Not Started.
 
+## Phase 7 — Increment 1: Violation configuration database foundation
+
+- **Owner verification:** The owner confirmed that Increment 1 is complete and verified. The migration was applied to Oscar Project (esghtnxzxsnopsnfsbtl), expected database objects and policies were verified, and all seven local/remote migration versions were aligned.
+- **Migration:** supabase/migrations/20261215000100_create_violation_types.sql adds public.violation_types with UUID identity, optional description, exact numeric(12,2) NGN amount, active status, audit fields, constraints, a case-insensitive unique index, and a listing index. The audit trigger sets protected metadata; RLS and narrow grants restrict management to active Administrators. No delete access or seed fine values were added.
+- **SQL permission test:** The null-name fixture was corrected to insert NULL. The complete rollback-only supabase/tests/violation_types_check.sql then finished without a reported SQL error. Individual PASS notices were not separately captured. A read-only residue check returned zero rows for Auth users, profiles, and the test violation category.
+- **Automated checks at Increment 1:** node --test passed 74/74; npm run typecheck, npm run lint, npm run build, and git diff --check passed. Increment 2's final complete-suite run is recorded below.
+- **Approved decisions:** D-041–D-044 remain in docs/decision-log.md unchanged by Increment 2.
+
+## Phase 7 — Increment 2: Administrator Violation Management
+
+- **Owner approval:** The owner approved Increment 2 on 16/12/2026 after inspecting the Administrator interface and testing the listed workflows.
+- **Scope and implementation:** /violations lists, searches and paginates configured categories; /violations/new creates categories; /violations/[violationId]/edit updates them; Administrators can activate or deactivate categories after confirmation. No database migration, deletion operation, ticket workflow or payment functionality was added.
+- **Owner-verified results — passed:** Create category; list and display categories; edit category; activate and deactivate; NGN fine display; case-insensitive duplicate-name rejection; Traffic Officer access denial; Finance Officer access denial.
+- **Owner-verified results — not tested:** Inactive Administrator access. No inactive test account was available. This is outstanding and is not recorded as passed.
+- **Authorization and data handling:** Pages and all three Server Actions require an active Administrator. They use the signed-in Supabase server client and existing RLS/grants. Fine values are validated server-side; database audit metadata remains trigger-managed. No service-role client is used.
+- **Final automated checks:** node --test passed 87/87; npm run typecheck, npm run lint, npm run build, and git diff --check passed. Node emitted non-failing MODULE_TYPELESS_PACKAGE_JSON warnings during tests.
+- **Owner visual/live verification:** Owner approval confirms the listed successful workflows. An unauthenticated request to local /violations returned HTTP 307 to /login; no separate inactive Administrator test was performed.
+- **Phase boundary:** Phase 7 remains In Progress pending the outstanding inactive Administrator verification and later Phase 7 work. Phase 8 remains Not Started.
 ## Phase evidence template
 
 For each authorised phase, record:

@@ -39,6 +39,18 @@ export type VehicleRow = {
   updated_at: string;
 };
 
+export type ViolationTypeRow = {
+  id: string;
+  name: string;
+  description: string | null;
+  fine_amount: number;
+  is_active: boolean;
+  created_by: string;
+  updated_by: string;
+  created_at: string;
+  updated_at: string;
+};
+
 export type RoadRow = {
   id: string;
   road_code: string;
@@ -190,6 +202,16 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      violation_types: {
+        Row: ViolationTypeRow;
+        Insert: {
+          name: string;
+          description?: string | null;
+          fine_amount: number;
+        };
+        Update: Partial<Pick<ViolationTypeRow, "name" | "description" | "fine_amount" | "is_active">>;
+        Relationships: [];
       };
       roads: {
         Row: RoadRow;
