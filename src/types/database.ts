@@ -51,6 +51,41 @@ export type ViolationTypeRow = {
   updated_at: string;
 };
 
+export type TicketStatus = "unpaid" | "paid" | "cancelled";
+
+export type TicketRow = {
+  id: string;
+  ticket_reference: string;
+  offender_id: string;
+  vehicle_id: string;
+  violation_type_id: string;
+  violation_name_snapshot: string;
+  fine_amount_snapshot: number;
+  road_id: string | null;
+  occurred_at: string;
+  description: string;
+  status: TicketStatus;
+  issuing_officer_id: string;
+  issued_at: string;
+  cancellation_reason: string | null;
+  cancelled_by: string | null;
+  cancelled_at: string | null;
+  created_by: string;
+  updated_by: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ActivityLogRow = {
+  id: string;
+  actor_id: string;
+  action: string;
+  entity_type: string;
+  entity_id: string;
+  details: Record<string, unknown>;
+  occurred_at: string;
+};
+
 export type RoadRow = {
   id: string;
   road_code: string;
@@ -213,6 +248,47 @@ export type Database = {
         Update: Partial<Pick<ViolationTypeRow, "name" | "description" | "fine_amount" | "is_active">>;
         Relationships: [];
       };
+      tickets: {
+        Row: TicketRow;
+        Insert: never;
+        Update: never;
+        Relationships: [
+          {
+            foreignKeyName: "tickets_offender_id_fkey";
+            columns: ["offender_id"];
+            isOneToOne: false;
+            referencedRelation: "offenders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tickets_vehicle_id_fkey";
+            columns: ["vehicle_id"];
+            isOneToOne: false;
+            referencedRelation: "vehicles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tickets_violation_type_id_fkey";
+            columns: ["violation_type_id"];
+            isOneToOne: false;
+            referencedRelation: "violation_types";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tickets_road_id_fkey";
+            columns: ["road_id"];
+            isOneToOne: false;
+            referencedRelation: "roads";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      activity_logs: {
+        Row: ActivityLogRow;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       roads: {
         Row: RoadRow;
         Insert: {
@@ -326,12 +402,28 @@ export type Database = {
         Args: { p_incident_id: string; p_resolution_notes?: string | null };
         Returns: string;
       };
+      issue_traffic_ticket: {
+        Args: {
+          p_offender_id: string;
+          p_vehicle_id: string;
+          p_violation_type_id: string;
+          p_road_id: string | null;
+          p_occurred_at: string;
+          p_description: string;
+        };
+        Returns: string;
+      };
+      cancel_traffic_ticket: {
+        Args: { p_ticket_id: string; p_reason: string };
+        Returns: undefined;
+      };
     };
     Enums: {
       app_role: AppRole;
       traffic_condition: TrafficCondition;
       traffic_incident_type: TrafficIncidentType;
       traffic_incident_status: TrafficIncidentStatus;
+      ticket_status: TicketStatus;
     };
     CompositeTypes: { [_ in never]: never };
   };

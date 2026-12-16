@@ -3,9 +3,9 @@
 **Governing roadmap:** `Traffic_Tracking_Ticketing_Implementation_Roadmap_v1.0.pdf` — Version 1.0
 **Repository roadmap copy:** `docs/implementation-roadmap.md` — Version 1.0
 **Current project state:** Phases 1–6 approved/complete; Phase 7 in progress; Phases 8–10 not started
-**Implementation status:** Phase 7 In Progress — Increment 2: Administrator Violation Management (owner-approved; inactive Administrator check outstanding)
+**Implementation status:** Phase 7 In Progress — Increment 3: Ticket Database Foundation applied and verified (D-045 owner-approved)
 **Current authorised implementation phase:** Phase 7 — Violations and Electronic Ticketing
-**Last updated:** 16/12/2026
+**Last updated:** 17/12/2026
 
 ## Status definitions
 
@@ -27,7 +27,7 @@ Only the project owner can mark a phase Approved.
 | 4 | Road management and traffic monitoring | Approved/Complete | Approved 13/12/2026 |
 | 5 | Traffic freshness and incident management | Approved/Complete | Owner approved 13/12/2026 |
 | 6 | Vehicle and offender management | Approved/Complete | Owner acceptance and closure authorized 15/12/2026 |
-| 7 | Violation management and electronic ticketing | In Progress | Owner authorized 15/12/2026; Increment 2 approved 16/12/2026 |
+| 7 | Violation management and electronic ticketing | In Progress | Owner authorized 15/12/2026; Increment 2 approved; Increment 3 migration applied and verified 17/12/2026 |
 | 8 | Payments and receipts | Not started | Pending |
 | 9 | Reports, analytics and audit management | Not started | Pending |
 | 10 | Testing, security, deployment and defence | Not started | Pending |
@@ -223,6 +223,19 @@ The project owner approved Phase 5, which is Complete and pushed as `6c4046719ee
 - **Final automated checks:** node --test passed 87/87; npm run typecheck, npm run lint, npm run build, and git diff --check passed. Node emitted non-failing MODULE_TYPELESS_PACKAGE_JSON warnings during tests.
 - **Owner visual/live verification:** Owner approval confirms the listed successful workflows. An unauthenticated request to local /violations returned HTTP 307 to /login; no separate inactive Administrator test was performed.
 - **Phase boundary:** Phase 7 remains In Progress pending the outstanding inactive Administrator verification and later Phase 7 work. Phase 8 remains Not Started.
+## Phase 7 — Increment 3: Ticket database foundation
+
+- **Authorization:** The owner authorized Increment 3 on 16/12/2026 under the Phase 7 directive. Phase 7 remains In Progress; Phase 8 remains Not Started.
+- **Scope:** Ticket database foundation only. No ticket issuance UI, ticket list/detail/print screens, payment workflow, or Phase 8 functionality is included.
+- **Migration:** `supabase/migrations/20261216000100_create_tickets_and_activity_logs.sql` creates ticket status, a private reference sequence, `public.tickets`, the planned append-only `public.activity_logs` structure, integrity/audit triggers, protected issuance/cancellation functions, RLS, grants, constraints, indexes and foreign keys.
+- **Reference format:** Owner-approved D-045 specifies `OSCAR-YYYYMMDD-N` using UTC issue date and a global PostgreSQL sequence; sequence gaps are acceptable.
+- **Authorization and integrity:** Active Administrators and Traffic Officers may issue through a database function. Active profiles in all three roles may read tickets. Finance Officers cannot issue; inactive and anonymous users cannot read or issue. Cancellation is active-Administrator-only with a required reason. The database function chooses issuer, issue time, reference and violation/fine snapshots; explicit offender selection is independent of the vehicle's optional offender association. Direct client writes and audit changes/deletes are denied.
+- **Supabase preflight and application:** Supabase CLI 3.6.0 authenticated successfully and confirmed Oscar Project, reference `esghtnxzxsnopsnfsbtl` (CLI environment label: `production`). The dry-run proposed only `20261216000100_create_tickets_and_activity_logs.sql`, with no seeds or roles. The migration was applied to that target using `db push --yes --remote=esghtnxzxsnopsnfsbtl --skip-vault`; the first interactive attempt was declined by agent mode before making changes. No other migration or Vault update was applied.
+- **Migration history and schema verification:** All eight local migration versions now match the remote ledger through `20261216000100`. Remote catalog checks confirmed `public.tickets`, `public.activity_logs`, `public.ticket_status` (`unpaid`, `paid`, `cancelled`), the private reference sequence, nine ticket indexes, eight `ON DELETE RESTRICT` foreign keys, the unique reference constraint, reference-integrity trigger, server-side issuance/cancellation functions, RLS, expected grants, and append-only activity-log trigger. The SQL test verified Administrator and Traffic Officer issuance, active-profile reads for all three roles, Finance Officer issuance denial, inactive and anonymous denial, Administrator-only cancellation with a required reason, and denial of direct ticket/audit writes.
+- **SQL permission test:** The complete `supabase/tests/tickets_check.sql` file was executed once against the target with the CLI `db query --file` command. It returned exit code 0 without SQL errors. The CLI did not surface the script's individual `RAISE NOTICE` messages, so individual PASS notices are not claimed. A read-only post-test residue check found zero fixture rows in `auth.users`, `profiles`, `violation_types`, `offenders`, `vehicles`, `roads`, `tickets`, and `activity_logs`. The sequence baseline was `last_value=1, is_called=false`; afterward it was `last_value=2, is_called=true`, indicating two ticket-reference sequence values were consumed by the successful test issuances. Sequence values are not rolled back.
+- **Local verification:** `node --test` passed 93/93 tests; `npm run typecheck`, `npm run lint`, `npm run build`, and `git diff --check` passed. Node emitted non-failing `MODULE_TYPELESS_PACKAGE_JSON` warnings for existing TypeScript utility imports.
+- **Phase boundary:** Increment 3 remains the database foundation only. Ticket issuance UI, ticket list/detail/print screens, payment workflow, and Phase 8 functionality remain unimplemented. Phase 7 remains In Progress; Phase 8 remains Not Started. No commit or push was made.
+
 ## Phase evidence template
 
 For each authorised phase, record:
