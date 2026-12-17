@@ -11,9 +11,9 @@ export default async function DashboardLayout({ children }: Readonly<{ children:
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
-      <ApplicationHeader profile={profile} />
-      <div className="mx-auto grid max-w-screen-2xl gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-7 lg:px-8 lg:py-8">
-        <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:sticky lg:top-24">
+      <div className="print-hidden"><ApplicationHeader profile={profile} /></div>
+      <div className="app-dashboard-grid mx-auto grid max-w-screen-2xl gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-7 lg:px-8 lg:py-8">
+        <aside className="print-hidden h-fit rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:sticky lg:top-24">
           <div className="hidden px-3 pb-3 pt-2 lg:block">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Workspace</p>
           </div>

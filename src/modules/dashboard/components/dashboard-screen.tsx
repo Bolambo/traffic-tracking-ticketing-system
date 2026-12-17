@@ -7,6 +7,7 @@ import { FreshnessStatusBadge } from "@/modules/roads/components/freshness-statu
 import { TrafficFreshnessRefresh } from "./traffic-freshness-refresh";
 import { formatObservationAge, formatRoadCondition, formatRoadTimestamp } from "@/modules/roads/utils/road-display";
 import { getIncidentTypeLabel } from "@/modules/incidents/utils/incident-display";
+import { TicketCardList } from "@/modules/tickets/components/ticket-card-list";
 
 function SectionHeading({ eyebrow, title, detail }: { eyebrow: string; title: string; detail?: string }) {
   return (
@@ -283,7 +284,7 @@ export function DashboardScreen({ overview }: { overview: DashboardOverview }) {
       </section>
 
       <section aria-label="Ticketing and payment summary" className="space-y-4">
-        <SectionHeading eyebrow="Enforcement and finance" title="Ticketing summary" detail="Ticket totals and collections will only appear from stored records." />
+        <SectionHeading eyebrow="Enforcement and finance" title="Ticketing summary" detail="Ticket counts and recent records come from saved tickets. Payment and collection reporting follows in Phase 8." />
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <DashboardMetricCard label="Total tickets" result={overview.metrics.totalTickets} />
           <DashboardMetricCard label="Paid tickets" result={overview.metrics.paidTickets} />
@@ -292,8 +293,8 @@ export function DashboardScreen({ overview }: { overview: DashboardOverview }) {
         </div>
         <div className="grid gap-4 xl:grid-cols-2">
           <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-            <h3 className="font-semibold text-slate-950">Recent tickets</h3>
-            <div className="mt-4"><UnavailableState result={overview.recentTickets} title="Ticket records are not available yet" /></div>
+            <div className="flex items-start justify-between gap-3"><h3 className="font-semibold text-slate-950">Recent tickets</h3><Link className="text-sm font-semibold text-teal-800 hover:underline" href="/tickets">View all</Link></div>
+            <div className="mt-4">{overview.recentTickets.state === "available" ? <TicketCardList tickets={overview.recentTickets.data} emptyTitle="No tickets issued yet" emptyDescription="Issued tickets will appear here." /> : <UnavailableState result={overview.recentTickets} title="Recent tickets could not be loaded" />}</div>
           </section>
           <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
             <h3 className="font-semibold text-slate-950">Recent payments</h3>

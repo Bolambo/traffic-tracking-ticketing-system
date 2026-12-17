@@ -18,6 +18,7 @@ const administratorNavigation: readonly RoleNavigationItem[] = [
   { href: "/violations", label: "Violation management" },
   { href: "/settings/traffic", label: "Traffic settings" },
   { href: "/incidents", label: "Incidents" },
+  { href: "/tickets", label: "Tickets" },
 ];
 
 const trafficOfficerNavigation: readonly RoleNavigationItem[] = [
@@ -26,6 +27,7 @@ const trafficOfficerNavigation: readonly RoleNavigationItem[] = [
   { href: "/vehicles", label: "Vehicle registry" },
   { href: "/offenders", label: "Offender registry" },
   { href: "/incidents", label: "Incidents" },
+  { href: "/tickets", label: "Tickets" },
 ];
 
 export function getRoleNavigation(role: AppRole): readonly RoleNavigationItem[] {
@@ -37,5 +39,5 @@ export function getRoleNavigation(role: AppRole): readonly RoleNavigationItem[] 
     return trafficOfficerNavigation;
   }
 
-  return dashboardNavigation;
+  return [...dashboardNavigation, { href: "/tickets", label: "Tickets" }];
 }

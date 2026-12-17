@@ -6,6 +6,8 @@ import { canUseVehicleOffenderRegistry } from "@/modules/auth/utils/registry-acc
 import { requireVehicleOffenderRegistryAccess } from "@/modules/auth/services/registry-authorization";
 import { OffenderForm } from "@/modules/offenders/components/offender-form";
 import { getOffenderById, getVehiclesForOffender } from "@/modules/offenders/queries/offenders";
+import { getTicketDirectory } from "@/modules/tickets/queries/tickets";
+import { TicketCardList } from "@/modules/tickets/components/ticket-card-list";
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -18,6 +20,7 @@ export default async function OffenderDetailsPage({ params }: { params: Promise<
   if (!result.data) notFound();
   const offender = result.data;
   const canEdit = canUseVehicleOffenderRegistry(profile, "update", offender.created_by);
+  const ticketHistory = await getTicketDirectory({ offenderId: offender.id, pageSize: 5 });
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 pb-10">
@@ -58,8 +61,8 @@ export default async function OffenderDetailsPage({ params }: { params: Promise<
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="text-lg font-semibold text-slate-950">Previous ticket history</h2>
-        <p className="mt-2 text-sm leading-6 text-slate-600">Ticket records are not available yet. Offender-linked ticket history will appear here after ticketing is implemented in Phase 7.</p>
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold text-slate-950">Previous ticket history</h2><Link className="text-sm font-semibold text-teal-800 hover:underline" href={`/tickets?offenderId=${encodeURIComponent(offender.id)}`}>View all tickets</Link></div>
+        <div className="mt-4">{ticketHistory.state === "available" ? <TicketCardList tickets={ticketHistory.data.items} emptyTitle="No tickets for this offender" emptyDescription="Tickets issued to this offender will appear here." /> : <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">{ticketHistory.message}</p>}</div>
       </section>
 
       {canEdit ? (

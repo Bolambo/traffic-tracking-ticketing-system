@@ -13,6 +13,7 @@ test("administrator navigation includes roads, vehicle/offender registries and e
     { href: "/violations", label: "Violation management" },
     { href: "/settings/traffic", label: "Traffic settings" },
     { href: "/incidents", label: "Incidents" },
+    { href: "/tickets", label: "Tickets" },
   ]);
 });
 
@@ -23,11 +24,13 @@ test("traffic officer navigation includes observations, vehicle/offender registr
     { href: "/vehicles", label: "Vehicle registry" },
     { href: "/offenders", label: "Offender registry" },
     { href: "/incidents", label: "Incidents" },
+    { href: "/tickets", label: "Tickets" },
   ]);
 });
 
-test("finance officer navigation remains limited to dashboard access", () => {
+test("finance officer navigation includes ticket viewing without management registries", () => {
   assert.deepEqual(getRoleNavigation("finance_officer"), [
     { href: "/dashboard", label: "Overview" },
+    { href: "/tickets", label: "Tickets" },
   ]);
 });

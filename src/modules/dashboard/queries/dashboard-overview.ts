@@ -5,6 +5,7 @@ import { countRoadConditions } from "@/modules/roads/utils/current-condition";
 import { toTrafficReportDisplay } from "@/modules/roads/utils/traffic-report-display";
 import type { AppRole } from "@/types/database";
 import { getActiveIncidentDashboardData } from "@/modules/incidents/queries/incidents";
+import { getTicketDashboardData } from "@/modules/tickets/queries/tickets";
 
 function unavailable(message: string): DashboardQueryResult<never> {
   return { state: "unavailable", message };
@@ -17,7 +18,7 @@ function failed(message: string): DashboardQueryResult<never> {
 function unavailableOverview(message: string): DashboardOverview {
   const roadResult = failed(message);
   const incidentResult = unavailable("Incident data could not be loaded with the road dashboard.");
-  const ticketResult = unavailable("Ticket and payment records are scheduled for later phases.");
+  const ticketResult = unavailable("Ticket records could not be loaded with the dashboard data.");
   const metrics: Record<DashboardMetricKey, DashboardQueryResult<number | string>> = {
     monitoredRoads: roadResult,
     freeFlowingRoads: roadResult,
@@ -61,15 +62,9 @@ function formatTimestamp(value: string) {
 }
 
 function createUnavailableModuleResults() {
-  const tickets = unavailable("Ticket records are scheduled for later phases.");
-
   return {
-    totalTickets: tickets,
-    paidTickets: tickets,
-    unpaidTickets: tickets,
-    recentTickets: tickets,
-    recentPayments: unavailable("Payment records are not part of Phase 4."),
-    finesCollected: unavailable("Payment records are not part of Phase 4."),
+    recentPayments: unavailable("Payment recording and receipts are part of Phase 8."),
+    finesCollected: unavailable("Collected fines will be reported after Phase 8 payment recording is implemented."),
   };
 }
 
@@ -124,6 +119,18 @@ export async function getDashboardOverview(role: AppRole): Promise<DashboardOver
       ? formatTimestamp(latestReport.submitted_at)
       : noReportsMessage;
     const modules = createUnavailableModuleResults();
+    const ticketData = await getTicketDashboardData();
+    const ticketMetrics: Record<"totalTickets" | "paidTickets" | "unpaidTickets", DashboardQueryResult<number>> = ticketData.state === "available"
+      ? {
+          totalTickets: { state: "available", data: ticketData.data.total },
+          paidTickets: { state: "available", data: ticketData.data.paid },
+          unpaidTickets: { state: "available", data: ticketData.data.unpaid },
+        }
+      : {
+          totalTickets: { state: "error", message: ticketData.message },
+          paidTickets: { state: "error", message: ticketData.message },
+          unpaidTickets: { state: "error", message: ticketData.message },
+        };
     const incidents = role === "finance_officer"
       ? unavailable("Incident information is not available to Finance Officers.")
       : await getActiveIncidentDashboardData();
@@ -143,9 +150,7 @@ export async function getDashboardOverview(role: AppRole): Promise<DashboardOver
         blockedRoads: { state: "available", data: counts.blocked },
         expiredOrUnknownRoads: { state: "available", data: counts.unknown },
         activeIncidents: activeIncidentCount,
-        totalTickets: modules.totalTickets,
-        paidTickets: modules.paidTickets,
-        unpaidTickets: modules.unpaidTickets,
+        ...ticketMetrics,
         finesCollected: modules.finesCollected,
       },
       latestTrafficReport: { state: "available", data: reportMessage },
@@ -156,7 +161,11 @@ export async function getDashboardOverview(role: AppRole): Promise<DashboardOver
       lastDataUpdate: { state: "available", data: latestUpdateMessage },
       roadConditions: { state: "available", data: roads },
       activeIncidentSummary,
-      recentTickets: modules.recentTickets,
+      recentTickets: ticketData.state === "available"
+        ? ticketData.data.recent.state === "available"
+          ? { state: "available", data: ticketData.data.recent.data }
+          : { state: "error", message: ticketData.data.recent.message }
+        : { state: "error", message: ticketData.message },
       recentPayments: modules.recentPayments,
       recentActivity: { state: "available", data: recentActivity },
     };

@@ -76,6 +76,40 @@ export type TicketRow = {
   updated_at: string;
 };
 
+export type TicketDisplayRow = {
+  id: string;
+  ticket_reference: string;
+  offender_id: string;
+  offender_name: string;
+  offender_driver_license_number: string | null;
+  vehicle_id: string;
+  vehicle_registration_number: string;
+  vehicle_type: string;
+  vehicle_make: string | null;
+  vehicle_model: string | null;
+  vehicle_colour: string | null;
+  violation_type_id: string;
+  violation_name_snapshot: string;
+  fine_amount_snapshot: number;
+  road_id: string | null;
+  road_name: string | null;
+  road_code: string | null;
+  road_area: string | null;
+  occurred_at: string;
+  description: string;
+  status: TicketStatus;
+  issuing_officer_id: string;
+  issuing_officer_name: string;
+  issued_at: string;
+  cancellation_reason: string | null;
+  cancelled_by: string | null;
+  cancelled_by_name: string | null;
+  cancelled_at: string | null;
+  total_count: number;
+};
+
+export type ActiveTicketViolationOption = Pick<ViolationTypeRow, "id" | "name" | "description" | "fine_amount">;
+
 export type ActivityLogRow = {
   id: string;
   actor_id: string;
@@ -416,6 +450,22 @@ export type Database = {
       cancel_traffic_ticket: {
         Args: { p_ticket_id: string; p_reason: string };
         Returns: undefined;
+      };
+      get_active_ticket_violations: {
+        Args: { p_search?: string | null };
+        Returns: ActiveTicketViolationOption[];
+      };
+      search_traffic_tickets: {
+        Args: {
+          p_search?: string | null;
+          p_status?: TicketStatus | null;
+          p_vehicle_id?: string | null;
+          p_offender_id?: string | null;
+          p_ticket_id?: string | null;
+          p_page?: number;
+          p_page_size?: number;
+        };
+        Returns: TicketDisplayRow[];
       };
     };
     Enums: {
