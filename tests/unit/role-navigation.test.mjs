@@ -15,6 +15,8 @@ test("administrator navigation includes roads, vehicle/offender registries and e
     { href: "/incidents", label: "Incidents" },
     { href: "/tickets", label: "Tickets" },
     { href: "/payments", label: "Payments" },
+    { href: "/reports", label: "Reports" },
+    { href: "/audit", label: "Audit history" },
   ]);
 });
 
@@ -26,6 +28,7 @@ test("traffic officer navigation includes observations, vehicle/offender registr
     { href: "/offenders", label: "Offender registry" },
     { href: "/incidents", label: "Incidents" },
     { href: "/tickets", label: "Tickets" },
+    { href: "/reports", label: "Reports" },
   ]);
 });
 
@@ -34,5 +37,6 @@ test("finance officer navigation includes tickets and payments without managemen
     { href: "/dashboard", label: "Overview" },
     { href: "/tickets", label: "Tickets" },
     { href: "/payments", label: "Payments" },
+    { href: "/reports", label: "Reports" },
   ]);
 });

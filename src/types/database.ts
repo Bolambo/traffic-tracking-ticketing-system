@@ -9,6 +9,7 @@ export type ProfileRow = {
   is_active: boolean;
   created_at: string;
   updated_at: string;
+  invitation_profile_configured_at: string | null;
 };
 
 export type OffenderRow = {
@@ -159,6 +160,32 @@ export type ActivityLogRow = {
   occurred_at: string;
 };
 
+export type TrafficObservationReportRow = {
+  id: string; road_id: string; road_code: string; road_name: string; area: string; condition: TrafficCondition;
+  description: string | null; reporting_officer_id: string; reporting_officer_name: string; submitted_at: string;
+  validity_minutes: number; expires_at: string; freshness_status: TrafficReportCalculatedFreshnessStatus; is_demo: boolean; total_count: number;
+};
+
+export type TicketReportRow = {
+  id: string; ticket_reference: string; violation_type_id: string; violation_name_snapshot: string; fine_amount_snapshot: number;
+  offender_name: string; vehicle_registration_number: string; road_name: string | null; issuing_officer_id: string;
+  issuing_officer_name: string; issued_at: string; occurred_at: string; status: TicketStatus; total_count: number;
+};
+
+export type PaymentReportRow = {
+  id: string; payment_reference: string; receipt_reference: string; ticket_id: string; ticket_reference: string;
+  violation_name_snapshot: string; amount: number; method: PaymentMethod; recorded_by: string; recorder_name: string;
+  paid_at: string; ticket_status: TicketStatus; total_count: number;
+};
+
+export type ActivityLogReportRow = ActivityLogRow & {
+  actor_name: string; actor_role: AppRole; total_count: number;
+};
+
+export type ReportBreakdownRow = { group_type: string; group_label: string; period_date: string | null; record_count: number; amount: number };
+export type CongestedRoadReportRow = { road_id: string; road_code: string; road_name: string; heavy_or_blocked_reports: number; latest_report_at: string | null };
+export type ReportFilterOption = { option_kind: string; option_id: string; option_label: string };
+
 export type RoadRow = {
   id: string;
   road_code: string;
@@ -273,6 +300,7 @@ export type Database = {
           is_active?: boolean;
           created_at?: string;
           updated_at?: string;
+          invitation_profile_configured_at?: string | null;
         };
         Update: Partial<ProfileRow>;
         Relationships: [];
@@ -542,6 +570,62 @@ export type Database = {
       get_payment_dashboard_total: {
         Args: Record<PropertyKey, never>;
         Returns: number;
+      };
+      search_traffic_observation_report: {
+        Args: { p_start?: string | null; p_end?: string | null; p_road_id?: string | null; p_officer_id?: string | null; p_condition?: TrafficCondition | null; p_page?: number; p_page_size?: number };
+        Returns: TrafficObservationReportRow[];
+      };
+      get_traffic_observation_report_summary: {
+        Args: { p_start?: string | null; p_end?: string | null; p_road_id?: string | null; p_officer_id?: string | null; p_condition?: TrafficCondition | null };
+        Returns: { total_reports: number; fresh_reports: number; becoming_outdated_reports: number; expired_reports: number; free_flowing_reports: number; moderate_reports: number; heavy_reports: number; blocked_reports: number; roads_with_reports: number }[];
+      };
+      search_ticket_report: {
+        Args: { p_start?: string | null; p_end?: string | null; p_officer_id?: string | null; p_violation_id?: string | null; p_status?: TicketStatus | null; p_search?: string | null; p_page?: number; p_page_size?: number };
+        Returns: TicketReportRow[];
+      };
+      get_ticket_report_summary: {
+        Args: { p_start?: string | null; p_end?: string | null; p_officer_id?: string | null; p_violation_id?: string | null; p_status?: TicketStatus | null };
+        Returns: { total_tickets: number; unpaid_tickets: number; paid_tickets: number; cancelled_tickets: number; fines_issued: number }[];
+      };
+      search_payment_report: {
+        Args: { p_start?: string | null; p_end?: string | null; p_officer_id?: string | null; p_violation_id?: string | null; p_status?: TicketStatus | null; p_method?: PaymentMethod | null; p_page?: number; p_page_size?: number };
+        Returns: PaymentReportRow[];
+      };
+      get_payment_report_summary: {
+        Args: { p_start?: string | null; p_end?: string | null; p_officer_id?: string | null; p_issuer_id?: string | null; p_violation_id?: string | null; p_status?: TicketStatus | null; p_method?: PaymentMethod | null };
+        Returns: { payment_count: number; collected_revenue: number; fines_issued: number; outstanding_fines: number }[];
+      };
+      get_incident_report_summary: {
+        Args: { p_start?: string | null; p_end?: string | null; p_road_id?: string | null; p_officer_id?: string | null; p_type?: TrafficIncidentType | null; p_status?: TrafficIncidentStatus | null };
+        Returns: { total_incidents: number; active_incidents: number; resolved_incidents: number }[];
+      };
+      get_ticket_report_breakdown: {
+        Args: { p_start?: string | null; p_end?: string | null; p_officer_id?: string | null; p_violation_id?: string | null; p_status?: TicketStatus | null };
+        Returns: ReportBreakdownRow[];
+      };
+      get_payment_report_breakdown: {
+        Args: { p_start?: string | null; p_end?: string | null; p_officer_id?: string | null; p_violation_id?: string | null; p_status?: TicketStatus | null; p_method?: PaymentMethod | null };
+        Returns: ReportBreakdownRow[];
+      };
+      get_congested_road_report: {
+        Args: { p_start?: string | null; p_end?: string | null; p_road_id?: string | null; p_officer_id?: string | null; p_condition?: TrafficCondition | null };
+        Returns: CongestedRoadReportRow[];
+      };
+      search_activity_logs: {
+        Args: { p_start?: string | null; p_end?: string | null; p_actor_id?: string | null; p_action?: string | null; p_entity_type?: string | null; p_entity_id?: string | null; p_search?: string | null; p_page?: number; p_page_size?: number };
+        Returns: ActivityLogReportRow[];
+      };
+      get_report_filter_options: {
+        Args: { p_kind: string };
+        Returns: ReportFilterOption[];
+      };
+      configure_invited_profile: {
+        Args: { p_user_id: string; p_full_name: string; p_email: string; p_phone: string | null; p_role: AppRole; p_is_active: boolean };
+        Returns: string;
+      };
+      update_managed_profile: {
+        Args: { p_user_id: string; p_role: AppRole; p_is_active: boolean };
+        Returns: string;
       };
     };
     Enums: {

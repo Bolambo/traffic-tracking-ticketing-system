@@ -2,9 +2,9 @@
 
 **Governing roadmap:** `Traffic_Tracking_Ticketing_Implementation_Roadmap_v1.0.pdf` — Version 1.0
 **Repository roadmap copy:** `docs/implementation-roadmap.md` — Version 1.0
-**Current project state:** Phases 1–8 approved/complete; Phases 9–10 not started
-**Implementation status:** Phase 8 Approved/Complete after owner acceptance
-**Current authorised implementation phase:** No phase beyond Phase 8; Phase 9 remains Not Started
+**Current project state:** Phases 1–9 approved/complete; Phase 10 not started
+**Implementation status:** Phase 9 Approved/Complete; owner acceptance and verification are recorded below
+**Current authorised implementation phase:** No later phase is authorized; Phase 10 remains Not Started
 **Last updated:** 17/12/2026
 
 ## Status definitions
@@ -29,7 +29,7 @@ Only the project owner can mark a phase Approved.
 | 6 | Vehicle and offender management | Approved/Complete | Owner acceptance and closure authorized 15/12/2026 |
 | 7 | Violation management and electronic ticketing | Approved/Complete | Owner acceptance and closure authorized 17/12/2026; final ticket read-functions migration applied and verified |
 | 8 | Payments and receipts | Approved/Complete | Owner approved progression after application inspection on 17/12/2026; final checks passed |
-| 9 | Reports, analytics and audit management | Not started | Pending |
+| 9 | Reports, analytics and audit management | Approved/Complete | Owner visual acceptance and closure authorized 17/12/2026 |
 | 10 | Testing, security, deployment and defence | Not started | Pending |
 
 ## Current checkpoint
@@ -262,6 +262,16 @@ The checkpoint paragraph above records the project state at its original entry d
 - **Automated verification:** Final run passed `node --test tests/unit/*.test.mjs` (112/112), `npm run typecheck`, `npm run lint`, `npm run build`, and `git diff --check`. The unit suite emitted non-failing Node `MODULE_TYPELESS_PACKAGE_JSON` warnings; Git emitted configured LF-to-CRLF notices. No check failed.
 - **Owner-confirmed application acceptance (17/12/2026):** Administrator accessed payment history and the full-payment workflow; a payment was recorded, the ticket changed from Unpaid to Paid, details and history displayed correctly, and the receipt displayed and printed with a complete preview and no application navigation. Finance Officer accessed history, existing payment details and receipt, and the full-payment form; unpaid-ticket search worked, and no additional payment was submitted during inspection. Traffic Officer accessed tickets and saw Paid and Cancelled statuses; direct `/payments` access was denied. The owner explicitly approved Phase 8 progression after these checks. These live results are recorded as owner-confirmed.
 - **Phase acceptance and boundary:** Phase 8 is Approved/Complete. Database migration and rollback-only permission test evidence are recorded above; the CLI did not surface individual SQL `RAISE NOTICE` messages. No online payment gateway or unapproved dependency was introduced. Phase 9 remains Not Started.
+
+## Phase 9 — Reports, Analytics and Audit: Approved/Complete
+
+- **Owner approval:** The owner inspected and approved the Phase 9 implementation and authorized closure on 17/12/2026. Phase 10 remains Not Started and requires separate authorization.
+- **Roadmap acceptance:** Implemented database-backed current and historical traffic, incident, ticket, payment and audit reporting; date, officer, violation and status filters; congestion summaries; payment history and revenue reporting; and role-restricted audit viewing. Current-condition reports exclude expired observations, while historical traffic reports retain them. Revenue uses recorded payments and excludes cancelled tickets. Audit events preserve actor, action, entity, identifier and timestamp without exposing sensitive offender values, incident descriptions/evidence paths or credentials.
+- **Owner visual and role verification:** The owner confirmed Administrator access to traffic, incident, ticket, payment/revenue and audit reports, including the `ticket_cancelled` filter. Traffic Officers could access traffic, incident and ticket reports but were denied payment and audit access. Finance Officers could access ticket and payment reports but were denied traffic, incident and audit access. Ticket and payment reports worked after the corrective search-RPC migration.
+- **Migration history:** The repository contains twelve versioned migrations. Their filenames and version prefixes are: `20261209000100_create_profiles_and_auth_roles.sql`, `20261212000100_create_roads.sql`, `20261212000200_create_traffic_reports.sql`, `20261213000100_add_traffic_report_freshness.sql`, `20261213000200_create_traffic_incidents.sql`, `20261214000100_create_offenders_and_vehicles.sql`, `20261215000100_create_violation_types.sql`, `20261216000100_create_tickets_and_activity_logs.sql`, `20261217000100_add_ticket_read_functions.sql`, `20261217000200_create_payments_and_receipts.sql`, `20261218000100_reports_and_audit.sql`, and `20261218000200_fix_report_search_ambiguous_profile_id.sql`. The owner-provided Supabase CLI screenshot shows all twelve Local and Remote versions matching on Oscar Project (`esghtnxzxsnopsnfsbtl`, environment label `production`). Both Phase 9 migrations are applied. No migration was applied or ledger modified during closure.
+- **Rollback-only SQL verification:** The owner reports executing the complete `supabase/tests/reports_and_audit_check.sql` through the authenticated Supabase CLI using `npx supabase db query --remote=esghtnxzxsnopsnfsbtl --file supabase/tests/reports_and_audit_check.sql`; the command returned without a reported error. The owner’s pre-test and post-test residue queries each returned zero rows. The CLI did not provide individual assertion/notice output in the supplied evidence, so no per-assertion output is claimed. Sequence advancement values were not supplied. The reported `traffic_settings.default_validity_minutes` value is 30.
+- **Automated verification:** `node --test tests/unit/*.test.mjs` passed 122/122; `npm run typecheck`, `npm run lint`, `npm run build`, and `git diff --check` passed. Node emitted non-failing `MODULE_TYPELESS_PACKAGE_JSON` warnings. No new dependency or Phase 10 functionality was introduced.
+- **Closure:** Phase 9 is Approved/Complete following owner approval and verification. Phase 10 remains Not Started.
 
 ## Phase evidence template
 

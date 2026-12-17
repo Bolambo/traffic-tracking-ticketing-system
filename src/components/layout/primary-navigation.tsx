@@ -5,18 +5,21 @@ import { usePathname } from "next/navigation";
 
 import type { NavigationItem } from "@/modules/auth/types/auth";
 
-function isCurrentPage(pathname: string, href: string): boolean {
-  return pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
+function currentNavigationHref(pathname: string, items: readonly NavigationItem[]): string | null {
+  return items
+    .filter((item) => pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`)))
+    .sort((left, right) => right.href.length - left.href.length)[0]?.href ?? null;
 }
 
 export function PrimaryNavigation({ items }: { items: readonly NavigationItem[] }) {
   const pathname = usePathname();
+  const currentHref = currentNavigationHref(pathname, items);
 
   return (
     <nav aria-label="Primary navigation">
       <ul className="flex gap-1 overflow-x-auto lg:flex-col">
         {items.map((item) => {
-          const current = isCurrentPage(pathname, item.href);
+          const current = currentHref === item.href;
 
           return (
             <li className="shrink-0 lg:shrink" key={item.href}>

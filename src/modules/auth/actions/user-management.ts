@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getAppUrl } from "@/lib/app-url";
 import { getCurrentProfile } from "../queries/current-profile";
 import type { ActionState, AppRole } from "../types/auth";
@@ -88,23 +89,20 @@ export async function createManagedUserAction(
   let profileUpdate;
 
   try {
-    profileUpdate = await admin
-      .from("profiles")
-      .update({
-        full_name: fullName,
-        email,
-        phone: phoneValue || null,
-        role: roleValue as AppRole,
-        is_active: isActive,
-      })
-      .eq("id", data.user.id)
-      .select("id")
-      .maybeSingle();
+    const supabase = await createSupabaseServerClient();
+    profileUpdate = await supabase.rpc("configure_invited_profile", {
+      p_user_id: data.user.id,
+      p_full_name: fullName,
+      p_email: email,
+      p_phone: phoneValue || null,
+      p_role: roleValue as AppRole,
+      p_is_active: isActive,
+    });
   } catch {
     profileUpdate = { data: null, error: new Error("Profile update failed") };
   }
 
-  if (profileUpdate.error || profileUpdate.data?.id !== data.user.id) {
+  if (profileUpdate.error || profileUpdate.data !== data.user.id) {
     revalidatePath("/users");
     return {
       error: "The invitation was sent, but profile setup failed. The account remains inactive and requires administrator attention before access is granted.",
@@ -141,32 +139,20 @@ export async function updateManagedUserAction(
     return { error: "Choose an approved role and activation state." };
   }
 
-  let admin;
-
   try {
-    admin = createSupabaseAdminClient();
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase.rpc("update_managed_profile", {
+      p_user_id: userId,
+      p_role: roleValue as AppRole,
+      p_is_active: activeValue === "true",
+    });
+    if (error || data !== userId) {
+      return {
+        error: "The account could not be updated. The last active administrator cannot be deactivated or demoted.",
+      };
+    }
   } catch {
     return { error: "Server-side account administration is not configured." };
-  }
-
-  let data;
-  let error;
-
-  try {
-    ({ data, error } = await admin
-      .from("profiles")
-      .update({ role: roleValue as AppRole, is_active: activeValue === "true" })
-      .eq("id", userId)
-      .select("id")
-      .maybeSingle());
-  } catch {
-    return { error: "The account service is temporarily unavailable." };
-  }
-
-  if (error || !data) {
-    return {
-      error: "The account could not be updated. The last active administrator cannot be deactivated or demoted.",
-    };
   }
 
   revalidatePath("/users");

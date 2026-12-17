@@ -1,0 +1,27 @@
+import { requireReportAccess } from "@/modules/reports/services/report-authorization";
+import { getReportFilterOptions, getTrafficReport } from "@/modules/reports/queries/reports";
+import { ReportFilterForm, ReportPagination, ReportSummaryCards, ReportTable } from "@/modules/reports/components/report-parts";
+import type { TrafficCondition } from "@/types/database";
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+const first = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] : value;
+const conditions: { value: TrafficCondition; label: string }[] = [
+  { value: "free_flowing", label: "Free-flowing" }, { value: "moderate", label: "Moderate" }, { value: "heavy", label: "Heavy" }, { value: "blocked", label: "Blocked" },
+];
+
+export default async function TrafficReportsPage({ searchParams }: { searchParams: SearchParams }) {
+  await requireReportAccess("traffic");
+  const params = await searchParams;
+  const options = await getReportFilterOptions("traffic");
+  const result = await getTrafficReport({ from: first(params.from), through: first(params.through), roadId: first(params.roadId), officerId: first(params.officerId), condition: first(params.condition), page: first(params.page) });
+  return <div className="space-y-6 pb-10">
+    <header className="border-b border-slate-200 pb-6"><p className="text-sm font-semibold uppercase tracking-[0.14em] text-teal-800">Reports · Traffic</p><h1 className="mt-2 text-3xl font-semibold text-slate-950">Traffic conditions and history</h1><p className="mt-2 text-sm text-slate-600">Current conditions come from valid officer observations. Historical results retain expired observations and show their evaluated freshness.</p></header>
+    <ReportFilterForm action="/reports/traffic" fields={[{ name: "from", label: "From date", type: "date", value: result.state === "available" ? result.data.filters.from : first(params.from) }, { name: "through", label: "Through date", type: "date", value: result.state === "available" ? result.data.filters.through : first(params.through) }, { name: "roadId", label: "Road", type: "select", value: result.state === "available" ? result.data.filters.roadId : first(params.roadId), options: options.filter((item) => item.option_kind === "road").map((item) => ({ value: item.option_id, label: item.option_label })) }, { name: "officerId", label: "Reporting officer", type: "select", value: result.state === "available" ? result.data.filters.officerId : first(params.officerId), options: options.filter((item) => item.option_kind === "officer").map((item) => ({ value: item.option_id, label: item.option_label })) }, { name: "condition", label: "Observed condition", type: "select", value: result.state === "available" ? result.data.filters.condition : first(params.condition), options: conditions }]} />
+    {result.state === "error" ? <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950" role="alert">{result.message}</p> : <>
+      <section className="space-y-3"><h2 className="text-lg font-semibold">Current conditions now</h2><p className="text-sm text-slate-600">Expired observations are excluded. A road without an unexpired report shows Unknown.</p><ReportTable columns={[{ key: "road_code", label: "Road" }, { key: "name", label: "Location" }, { key: "current_condition", label: "Current condition" }, { key: "freshness_status", label: "Freshness" }, { key: "latest_report_at", label: "Latest report", format: "date" }, { key: "current_is_demo", label: "Demo record" }]} rows={result.data.currentRoads} emptyMessage="No active roads are currently monitored." /></section>
+      <ReportSummaryCards items={[{ label: "Historical observations", value: result.data.summary?.total_reports ?? 0 }, { label: "Fresh", value: result.data.summary?.fresh_reports ?? 0 }, { label: "Becoming outdated", value: result.data.summary?.becoming_outdated_reports ?? 0 }, { label: "Expired in history", value: result.data.summary?.expired_reports ?? 0 }]} />
+      <section className="space-y-3"><div><h2 className="text-lg font-semibold">Congestion history</h2><p className="text-sm text-slate-600">Roads ranked by saved Heavy and Blocked observations in the selected period.</p></div><ReportTable columns={[{ key: "road_code", label: "Road" }, { key: "road_name", label: "Location" }, { key: "heavy_or_blocked_reports", label: "Heavy/Blocked reports" }, { key: "latest_report_at", label: "Latest", format: "date" }]} rows={result.data.congestedRoads} emptyMessage="No Heavy or Blocked observations match this period." /></section>
+      <section className="space-y-3"><div><h2 className="text-lg font-semibold">Observation history</h2><p className="text-sm text-slate-600">{result.data.totalCount} saved observations match these database filters.</p></div><ReportTable columns={[{ key: "road_code", label: "Road" }, { key: "road_name", label: "Location" }, { key: "condition", label: "Condition" }, { key: "freshness_status", label: "Freshness" }, { key: "reporting_officer_name", label: "Reporting officer" }, { key: "submitted_at", label: "Submitted", format: "date" }, { key: "description", label: "Observation note" }, { key: "is_demo", label: "Demo record" }]} rows={result.data.rows} emptyMessage="No observations match these filters." /><ReportPagination pathname="/reports/traffic" page={result.data.page} pageCount={result.data.pageCount} filters={result.data.filters} /></section>
+    </>}
+  </div>;
+}
