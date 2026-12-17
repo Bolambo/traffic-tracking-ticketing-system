@@ -14,6 +14,7 @@ test("administrator navigation includes roads, vehicle/offender registries and e
     { href: "/settings/traffic", label: "Traffic settings" },
     { href: "/incidents", label: "Incidents" },
     { href: "/tickets", label: "Tickets" },
+    { href: "/payments", label: "Payments" },
   ]);
 });
 
@@ -28,9 +29,10 @@ test("traffic officer navigation includes observations, vehicle/offender registr
   ]);
 });
 
-test("finance officer navigation includes ticket viewing without management registries", () => {
+test("finance officer navigation includes tickets and payments without management registries", () => {
   assert.deepEqual(getRoleNavigation("finance_officer"), [
     { href: "/dashboard", label: "Overview" },
     { href: "/tickets", label: "Tickets" },
+    { href: "/payments", label: "Payments" },
   ]);
 });

@@ -60,6 +60,10 @@ D-037–D-040 are unchanged. The local migration and application validators use 
 
 D-032 through D-036 remain unchanged. The owner confirms the freshness and incident migrations are applied to `Oscar Project` (`esghtnxzxsnopsnfsbtl`), `public.create_traffic_incident` exists, and all five migration versions are synchronized. The owner also confirms the live freshness, road/map update, incident creation, ownership, resolution/history, and Administrator picture-attachment workflows described in the Phase 5 status record. The current local linked reference matches the reported project. This execution did not independently reread the remote ledger or run either rollback-only SQL permission test: the local Supabase CLI had no available access token and `psql` is unavailable. The 44 local unit tests, typecheck, lint, production build, and diff check passed; they do not replace remote SQL-test evidence. No role-permission decision changed and no remote operation was performed in this review.
 
+## Phase authorization record
+
+- **17/12/2026 — Phase 8 authorized:** The project owner authorized Phase 8 after Phase 7 was formally approved, committed, pushed to `origin/main`, and verified clean and synchronized. Phase 8 follows Roadmap Version 1.0 Module 11 and Phase 8 acceptance criteria. Existing D-020 (manual payment methods only) and D-021 (full payment per ticket, atomically updates ticket status) govern implementation; no payment gateway or new external service is approved. D-045 remains unchanged. Phase 9 remains Not Started.
+
 ## Change request template
 
 For a proposed change, record:

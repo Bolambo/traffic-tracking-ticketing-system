@@ -53,6 +53,8 @@ export type ViolationTypeRow = {
 
 export type TicketStatus = "unpaid" | "paid" | "cancelled";
 
+export type PaymentMethod = "bank_transfer" | "pos" | "cash" | "other";
+
 export type TicketRow = {
   id: string;
   ticket_reference: string;
@@ -105,6 +107,43 @@ export type TicketDisplayRow = {
   cancelled_by: string | null;
   cancelled_by_name: string | null;
   cancelled_at: string | null;
+  total_count: number;
+};
+
+export type PaymentRow = {
+  id: string;
+  payment_reference: string;
+  receipt_reference: string;
+  ticket_id: string;
+  amount: number;
+  method: PaymentMethod;
+  transaction_reference: string | null;
+  recorded_by: string;
+  paid_at: string;
+  created_at: string;
+};
+
+export type PaymentDisplayRow = {
+  id: string;
+  payment_reference: string;
+  receipt_reference: string;
+  ticket_id: string;
+  ticket_reference: string;
+  offender_name: string;
+  offender_driver_license_number: string | null;
+  vehicle_registration_number: string;
+  vehicle_type: string;
+  vehicle_make: string | null;
+  vehicle_model: string | null;
+  violation_name_snapshot: string;
+  fine_amount_snapshot: number;
+  amount: number;
+  method: PaymentMethod;
+  transaction_reference: string | null;
+  recorded_by: string;
+  recorder_name: string;
+  paid_at: string;
+  ticket_status: TicketStatus;
   total_count: number;
 };
 
@@ -317,6 +356,20 @@ export type Database = {
           },
         ];
       };
+      payments: {
+        Row: PaymentRow;
+        Insert: never;
+        Update: never;
+        Relationships: [
+          {
+            foreignKeyName: "payments_ticket_id_fkey";
+            columns: ["ticket_id"];
+            isOneToOne: true;
+            referencedRelation: "tickets";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       activity_logs: {
         Row: ActivityLogRow;
         Insert: never;
@@ -467,6 +520,29 @@ export type Database = {
         };
         Returns: TicketDisplayRow[];
       };
+      record_ticket_payment: {
+        Args: {
+          p_ticket_id: string;
+          p_amount: string;
+          p_method: PaymentMethod;
+          p_transaction_reference?: string | null;
+        };
+        Returns: string;
+      };
+      search_ticket_payments: {
+        Args: {
+          p_search?: string | null;
+          p_method?: PaymentMethod | null;
+          p_payment_id?: string | null;
+          p_page?: number;
+          p_page_size?: number;
+        };
+        Returns: PaymentDisplayRow[];
+      };
+      get_payment_dashboard_total: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
     };
     Enums: {
       app_role: AppRole;
@@ -474,6 +550,7 @@ export type Database = {
       traffic_incident_type: TrafficIncidentType;
       traffic_incident_status: TrafficIncidentStatus;
       ticket_status: TicketStatus;
+      payment_method: PaymentMethod;
     };
     CompositeTypes: { [_ in never]: never };
   };

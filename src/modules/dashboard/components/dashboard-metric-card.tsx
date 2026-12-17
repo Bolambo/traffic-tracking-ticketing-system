@@ -24,7 +24,7 @@ export function DashboardMetricCard({
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-sm font-medium leading-5 text-slate-600">{label}</h2>
         <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${accentStyles[accent]}`}>
-          {result.state === "available" ? "Count available" : "Unavailable"}
+          {result.state === "available" ? (typeof result.data === "number" ? "Count available" : "Value available") : "Unavailable"}
         </span>
       </div>
       <p className="mt-5 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">

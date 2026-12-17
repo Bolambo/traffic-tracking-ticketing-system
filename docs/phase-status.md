@@ -2,9 +2,9 @@
 
 **Governing roadmap:** `Traffic_Tracking_Ticketing_Implementation_Roadmap_v1.0.pdf` — Version 1.0
 **Repository roadmap copy:** `docs/implementation-roadmap.md` — Version 1.0
-**Current project state:** Phases 1–7 approved/complete; Phase 8 not started; Phases 9–10 not started
-**Implementation status:** Phase 7 Approved/Complete; Phase 8 remains Not Started until the Phase 7 closure commit is pushed and the working tree is verified clean
-**Current authorised implementation phase:** Phase 7 closure — owner has authorized Phase 8 after the commit gate
+**Current project state:** Phases 1–8 approved/complete; Phases 9–10 not started
+**Implementation status:** Phase 8 Approved/Complete after owner acceptance
+**Current authorised implementation phase:** No phase beyond Phase 8; Phase 9 remains Not Started
 **Last updated:** 17/12/2026
 
 ## Status definitions
@@ -28,7 +28,7 @@ Only the project owner can mark a phase Approved.
 | 5 | Traffic freshness and incident management | Approved/Complete | Owner approved 13/12/2026 |
 | 6 | Vehicle and offender management | Approved/Complete | Owner acceptance and closure authorized 15/12/2026 |
 | 7 | Violation management and electronic ticketing | Approved/Complete | Owner acceptance and closure authorized 17/12/2026; final ticket read-functions migration applied and verified |
-| 8 | Payments and receipts | Not started | Pending |
+| 8 | Payments and receipts | Approved/Complete | Owner approved progression after application inspection on 17/12/2026; final checks passed |
 | 9 | Reports, analytics and audit management | Not started | Pending |
 | 10 | Testing, security, deployment and defence | Not started | Pending |
 
@@ -45,6 +45,8 @@ The project owner approved Phase 5, which is Complete and pushed as `6c4046719ee
 - **Automated checks:** `node --test` passed 87/87 tests; `npm run typecheck`, `npm run lint`, and `npm run build` passed. Tests cover validation, search/pagination, amount/status display, duplicate/error handling, role denials, route/action guards, pending/error/success UI states and confirmation behavior. These local tests do not substitute for live database or signed-in browser checks.
 - **Preview and owner verification:** The owner visually inspected the Administrator interface and confirmed successful live checks for category creation, listing/display, editing, activation/deactivation, fine display, case-insensitive duplicate rejection, and access denial for Traffic Officers and Finance Officers. Inactive Administrator access was not tested because an inactive test account was unavailable. Separately, an unauthenticated request to the local `/violations` route returned HTTP 307 to `/login`.
 - **Phase boundary:** Increment 2 is owner-approved. Phase 7 remains In Progress pending inactive Administrator verification and later Phase 7 work. Phase 8 remains Not Started.
+
+The checkpoint paragraph above records the project state at its original entry date. It is historical and is superseded by the dated Phase 7 closure and Phase 8 authorization records below.
 
 ## Phase 1 evidence
 
@@ -247,6 +249,19 @@ The project owner approved Phase 5, which is Complete and pushed as `6c4046719ee
 - **Owner-confirmed live acceptance:** On 17/12/2026 the owner confirmed that Administrators can issue, view, print and cancel tickets with a required reason; Traffic Officers can issue and view but cannot cancel; and Finance Officers can view but cannot issue or cancel. The owner also confirmed cancellation is administrative, not a payment operation. This owner evidence is recorded as supplied; no additional production ticket or cancellation was created during this review. Direct live testing with an inactive account was unavailable; active-profile enforcement is covered by the local authorization checks and the rollback-only database test's inactive-user assertions.
 - **Owner checkpoint:** The owner inspected and accepted Phase 7 under the 17/12/2026 closure directive. Local preview remains at `http://localhost:3000`; prior unauthenticated smoke checks returned HTTP 307 to `/login` for `/tickets` and `/tickets/new`, and HTTP 200 for `/login`. No production ticket was created during this closure review.
 - **Phase boundary and Git:** Phase 7 is Approved/Complete. Its closure commit and push are authorized and must be verified before Phase 8 begins. Phase 8 remains Not Started at this checkpoint.
+
+## Phase 8 — Payments and Receipts
+
+- **Authorization:** The owner authorized Phase 8 on 17/12/2026 after Phase 7 was approved/complete, committed as `5c6d702dd2eaf057bf00ef9bf7376d6a6482fa41`, pushed to `origin/main`, and verified synchronized with a clean working tree.
+- **Governing requirements:** Roadmap Version 1.0 Module 11, Phase 8, D-020 (manual methods only), and D-021 (full payment per ticket, atomically updates ticket status) remain authoritative. Methods are Bank Transfer, POS, Cash and Other. D-045 and all earlier decisions remain unchanged. No payment gateway or external financial service is authorized.
+- **Initial implementation scope:** Payment persistence, server/database validation, payment and receipt references, Finance/Admin access, receipt output and payment history. Payment insert and ticket `Unpaid` to `Paid` transition must be one database transaction; cancelled or already-paid tickets and amount mismatches must be rejected. Phase 9 reporting and audit-management screens are out of scope.
+- **Implementation:** Added a version-controlled migration for immutable manual payment records, generated payment/receipt references, active Admin/Finance authorization, atomic payment creation and ticket status transition, protected history queries, and collected totals that exclude subsequently cancelled tickets. Added payment search, unpaid-ticket lookup, confirmation and recording, payment detail/history, printable receipt, navigation and role-appropriate dashboard summaries. No payment gateway or new dependency was added.
+- **Migration preflight and application:** Authenticated CLI project listing identified Oscar Project, reference `esghtnxzxsnopsnfsbtl` (environment label `production`); the local link matched. The nine prior local and remote migration versions matched, and `20261217000200_create_payments_and_receipts.sql` was the sole pending migration. Read-only catalog checks found no conflicting payment objects; dry-run proposed only this migration. The first normal CLI push returned `HostMutationConsentRequiredError` in agent mode and explicitly stated nothing changed. Following the owner's exact migration approval, `npx supabase db push --yes --remote=esghtnxzxsnopsnfsbtl --skip-vault` applied only this migration. The post-apply list shows all ten local and remote versions aligned.
+- **Remote object and permission verification:** Read-only catalog checks confirmed `public.payments`, the four approved `payment_method` values, unique/reference/ticket indexes, paid-at and recorder indexes, the immutable-payment trigger, enabled RLS, the active Administrator/Finance SELECT policy, authenticated SELECT without direct INSERT/UPDATE/DELETE, no anon/service-role SELECT, and the payment RPCs. `record_ticket_payment` is SECURITY DEFINER with an empty pinned search path; authenticated can execute it, while anon/service_role cannot. The existing `tickets_protect_integrity` trigger remains present and authenticated clients have no direct ticket UPDATE privilege.
+- **Rollback-only SQL permission test:** The exact requested `supabase/tests/payment_permissions_check.sql` ran as a complete file in one CLI query. Its first execution exposed a test-only PostgreSQL type mismatch (`name[] <> text[]`, SQLSTATE `42883`) in the enum-label assertion. A read-only residue query immediately afterwards found zero Auth users, profiles, violation categories, offenders, vehicles, tickets, payments or payment audit records. The assertion was corrected by casting `enumlabel` to `text`; a fresh fixture precheck again returned zero. The corrected full test then exited with code 0. The CLI did not return `RAISE NOTICE` text, so individual notices are not separately quoted. A post-run residue check again returned zero for every fixture category. Two runs each issued three rollback-only tickets and two payments; sequences are nontransactional. Current observed sequence values are ticket reference 11, payment reference 4, and receipt reference 4. The ticket sequence's pre-test baseline was not captured; the two runs consumed six ticket-reference and four payment/receipt-reference values in total.
+- **Automated verification:** Final run passed `node --test tests/unit/*.test.mjs` (112/112), `npm run typecheck`, `npm run lint`, `npm run build`, and `git diff --check`. The unit suite emitted non-failing Node `MODULE_TYPELESS_PACKAGE_JSON` warnings; Git emitted configured LF-to-CRLF notices. No check failed.
+- **Owner-confirmed application acceptance (17/12/2026):** Administrator accessed payment history and the full-payment workflow; a payment was recorded, the ticket changed from Unpaid to Paid, details and history displayed correctly, and the receipt displayed and printed with a complete preview and no application navigation. Finance Officer accessed history, existing payment details and receipt, and the full-payment form; unpaid-ticket search worked, and no additional payment was submitted during inspection. Traffic Officer accessed tickets and saw Paid and Cancelled statuses; direct `/payments` access was denied. The owner explicitly approved Phase 8 progression after these checks. These live results are recorded as owner-confirmed.
+- **Phase acceptance and boundary:** Phase 8 is Approved/Complete. Database migration and rollback-only permission test evidence are recorded above; the CLI did not surface individual SQL `RAISE NOTICE` messages. No online payment gateway or unapproved dependency was introduced. Phase 9 remains Not Started.
 
 ## Phase evidence template
 
