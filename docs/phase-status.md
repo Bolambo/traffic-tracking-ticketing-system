@@ -2,9 +2,9 @@
 
 **Governing roadmap:** `Traffic_Tracking_Ticketing_Implementation_Roadmap_v1.0.pdf` — Version 1.0
 **Repository roadmap copy:** `docs/implementation-roadmap.md` — Version 1.0
-**Current project state:** Phases 1–9 approved/complete; Phase 10 not started
-**Implementation status:** Phase 9 Approved/Complete; owner acceptance and verification are recorded below
-**Current authorised implementation phase:** No later phase is authorized; Phase 10 remains Not Started
+**Current project state:** Phases 1–9 approved/complete; Phase 10 in progress
+**Implementation status:** Phase 9 Approved/Complete; Phase 10 In Progress
+**Current authorised implementation phase:** Phase 10 — Testing, Security, Deployment and Defence
 **Last updated:** 17/12/2026
 
 ## Status definitions
@@ -30,7 +30,7 @@ Only the project owner can mark a phase Approved.
 | 7 | Violation management and electronic ticketing | Approved/Complete | Owner acceptance and closure authorized 17/12/2026; final ticket read-functions migration applied and verified |
 | 8 | Payments and receipts | Approved/Complete | Owner approved progression after application inspection on 17/12/2026; final checks passed |
 | 9 | Reports, analytics and audit management | Approved/Complete | Owner visual acceptance and closure authorized 17/12/2026 |
-| 10 | Testing, security, deployment and defence | Not started | Pending |
+| 10 | Testing, security, deployment and defence | In Progress | Owner authorized after Phase 9 commit `5814ca4ad153a0a8d595d115f5d4498dcb751962` on 17/12/2026 |
 
 ## Current checkpoint
 
@@ -265,13 +265,23 @@ The checkpoint paragraph above records the project state at its original entry d
 
 ## Phase 9 — Reports, Analytics and Audit: Approved/Complete
 
-- **Owner approval:** The owner inspected and approved the Phase 9 implementation and authorized closure on 17/12/2026. Phase 10 remains Not Started and requires separate authorization.
+- **Owner approval:** The owner inspected and approved the Phase 9 implementation and authorized closure on 17/12/2026. Phase 10 was separately authorized and is now In Progress.
 - **Roadmap acceptance:** Implemented database-backed current and historical traffic, incident, ticket, payment and audit reporting; date, officer, violation and status filters; congestion summaries; payment history and revenue reporting; and role-restricted audit viewing. Current-condition reports exclude expired observations, while historical traffic reports retain them. Revenue uses recorded payments and excludes cancelled tickets. Audit events preserve actor, action, entity, identifier and timestamp without exposing sensitive offender values, incident descriptions/evidence paths or credentials.
 - **Owner visual and role verification:** The owner confirmed Administrator access to traffic, incident, ticket, payment/revenue and audit reports, including the `ticket_cancelled` filter. Traffic Officers could access traffic, incident and ticket reports but were denied payment and audit access. Finance Officers could access ticket and payment reports but were denied traffic, incident and audit access. Ticket and payment reports worked after the corrective search-RPC migration.
 - **Migration history:** The repository contains twelve versioned migrations. Their filenames and version prefixes are: `20261209000100_create_profiles_and_auth_roles.sql`, `20261212000100_create_roads.sql`, `20261212000200_create_traffic_reports.sql`, `20261213000100_add_traffic_report_freshness.sql`, `20261213000200_create_traffic_incidents.sql`, `20261214000100_create_offenders_and_vehicles.sql`, `20261215000100_create_violation_types.sql`, `20261216000100_create_tickets_and_activity_logs.sql`, `20261217000100_add_ticket_read_functions.sql`, `20261217000200_create_payments_and_receipts.sql`, `20261218000100_reports_and_audit.sql`, and `20261218000200_fix_report_search_ambiguous_profile_id.sql`. The owner-provided Supabase CLI screenshot shows all twelve Local and Remote versions matching on Oscar Project (`esghtnxzxsnopsnfsbtl`, environment label `production`). Both Phase 9 migrations are applied. No migration was applied or ledger modified during closure.
 - **Rollback-only SQL verification:** The owner reports executing the complete `supabase/tests/reports_and_audit_check.sql` through the authenticated Supabase CLI using `npx supabase db query --remote=esghtnxzxsnopsnfsbtl --file supabase/tests/reports_and_audit_check.sql`; the command returned without a reported error. The owner’s pre-test and post-test residue queries each returned zero rows. The CLI did not provide individual assertion/notice output in the supplied evidence, so no per-assertion output is claimed. Sequence advancement values were not supplied. The reported `traffic_settings.default_validity_minutes` value is 30.
 - **Automated verification:** `node --test tests/unit/*.test.mjs` passed 122/122; `npm run typecheck`, `npm run lint`, `npm run build`, and `git diff --check` passed. Node emitted non-failing `MODULE_TYPELESS_PACKAGE_JSON` warnings. No new dependency or Phase 10 functionality was introduced.
-- **Closure:** Phase 9 is Approved/Complete following owner approval and verification. Phase 10 remains Not Started.
+- **Closure:** Phase 9 is Approved/Complete following owner approval and verification. Phase 10 proceeds under its separate authorization.
+
+## Phase 10 — Testing, Security, Deployment and Defence
+
+- **Authorization:** The owner authorized Phase 10 on 17/12/2026 after Phase 9 commit `5814ca4ad153a0a8d595d115f5d4498dcb751962` was pushed and verified synchronized with `origin/main`.
+- **Starting baseline:** Branch `main`, commit `5814ca4ad153a0a8d595d115f5d4498dcb751962`, clean working tree. Phase 9 remains Approved/Complete.
+- **Initial repository review:** Existing test infrastructure is Node's built-in test runner; integration and end-to-end test directories contain placeholders and there is no existing browser/database integration test framework. No new test dependency is authorized. The application requires `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; privileged Auth administration uses `SUPABASE_SERVICE_ROLE_KEY` in server-only code. `.env.local` is ignored by Git and was not included in Phase 9. No Vercel project link or CLI is currently available in this execution; deployment access, production environment variables, redirect configuration and live production verification are not yet established.
+- **Documentation and security review:** Added user, architecture, security/permissions, known-limitations, deployment, academic-demonstration and defence guides; updated README for the accepted Phases 1–9 scope and Phase 10 status. The guides describe the implemented role boundaries, RLS/server-side authorization, database-backed workflows, manual traffic/payment limitations, secure environment handling and safe demo-data practices. `.env.local` is ignored and untracked; privileged Supabase access remains in `server-only` code. No credentials or environment values were added to Git.
+- **Local verification:** `node --test tests/unit/*.test.mjs` passed 123/123, including a new source-level regression check for the OpenStreetMap tile-error fallback and continued availability of saved road content. `npm run typecheck`, `npm run lint`, `npm run build`, and `git diff --check` passed. Node emitted non-failing `MODULE_TYPELESS_PACKAGE_JSON` warnings during tests. The running local application returned HTTP 200 for `/login`; unauthenticated `/dashboard` redirected to `/login` (307). This does not establish authenticated role workflows, live database permissions, browser visual acceptance, or production behavior.
+- **Deployment and acceptance blocker:** No Vercel project link, Vercel CLI, production URL or secure Vercel environment is available in this execution. Production environment variables, the HTTPS Auth callback allowlist, deployment readiness and production smoke checks remain unverified. The owner must connect or identify the existing Vercel project and configure its variables through Vercel's secure dashboard before deployment/live checks can proceed. The local preview is available at `http://localhost:3000` (an existing server was already running); it is not a production deployment.
+- **Phase status:** Phase 10 remains In Progress and is not ready for final approval. Documentation and local checks are complete for this checkpoint; deployment setup, authenticated/live smoke checks, owner visual acceptance and any remaining roadmap verification are outstanding. Phase 9 functionality and accepted scope remain preserved. No new database migration, production data change, credential change or production security setting was performed.
 
 ## Phase evidence template
 

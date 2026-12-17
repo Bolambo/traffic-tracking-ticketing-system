@@ -13,7 +13,19 @@ An academic demonstration MVP for officer-submitted traffic observations and ele
 
 ## Current implementation
 
-The application uses the Next.js App Router with TypeScript, Tailwind CSS, and Supabase Auth/PostgreSQL. Phase 2 implements account access and profile/role management. Traffic operations and ticketing are later-phase work.
+The application is a Next.js App Router modular monolith using TypeScript, Tailwind CSS, Supabase Auth/PostgreSQL, and Leaflet/OpenStreetMap. Phases 1–9 are approved and complete. Phase 10 is in progress; see [`docs/phase-status.md`](docs/phase-status.md) for actual evidence and remaining owner-dependent work.
+
+The system supports officer-submitted road observations and freshness, incident management, vehicle/offender registries, violation configuration, ticket issuance and cancellation, manual payments and receipts, reports, and protected audit history. It does not provide automated or guaranteed live traffic measurements.
+
+## Project documentation
+
+- [User guide](docs/user-guide.md)
+- [System architecture and database overview](docs/system-architecture.md)
+- [Security and role permissions](docs/security-and-permissions.md)
+- [Known limitations](docs/known-limitations.md)
+- [Deployment guide](docs/deployment-guide.md)
+- [Academic demonstration sequence](docs/academic-demonstration.md)
+- [Defence notes](docs/defence-notes.md)
 
 ### Requirements
 
@@ -37,11 +49,12 @@ Use the URL printed by Next.js in the terminal. To stop this project, press `Ctr
 
 ### Supabase environment
 
-Copy `.env.example` to `.env.local` for a dedicated nonproduction Supabase project. The service-role/secret key is server-only. Never put a secret key in a `NEXT_PUBLIC_` variable or commit `.env.local`. Public registration must be disabled in Supabase Auth settings. Follow [`docs/supabase-phase-2-setup.md`](docs/supabase-phase-2-setup.md) to provision a first administrator and disposable role accounts.
+Copy `.env.example` to `.env.local` and fill it from the owner-authorized Supabase configuration without sharing keys in chat. `.env.local` is ignored by Git. `SUPABASE_SERVICE_ROLE_KEY` is server-only; never put it in a `NEXT_PUBLIC_` variable. Public registration must remain disabled. See the [deployment guide](docs/deployment-guide.md) and [Phase 2 Supabase setup](docs/supabase-phase-2-setup.md).
 
 ### Available checks
 
 ```powershell
+node --test tests/unit/*.test.mjs
 npm run typecheck
 npm run lint
 npm run build
