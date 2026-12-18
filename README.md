@@ -26,6 +26,10 @@ The system supports officer-submitted road observations and freshness, incident 
 - [Deployment guide](docs/deployment-guide.md)
 - [Academic demonstration sequence](docs/academic-demonstration.md)
 - [Defence notes](docs/defence-notes.md)
+- [Technical and user documentation source](docs/Traffic_Tracking_and_Ticket_System_Technical_and_User_Documentation.md)
+- [Academic defence guide source](docs/Traffic_Tracking_and_Ticket_System_Project_Defence_Guide.md)
+
+The final PDF editions are pending renderer availability; see the current evidence in [`docs/phase-status.md`](docs/phase-status.md).
 
 ### Requirements
 
