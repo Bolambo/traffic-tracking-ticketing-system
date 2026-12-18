@@ -3,7 +3,7 @@
 ## Approved product limitations
 
 - Traffic conditions come from manual, authorized officer observations. OpenStreetMap provides map tiles and location context, not verified traffic speeds or guaranteed live congestion.
-- Oscar does not track individual vehicles by GPS, measure speed automatically, use ANPR/CCTV or perform AI traffic detection.
+- Traffic Tracking and Ticket System does not track individual vehicles by GPS, measure speed automatically, use ANPR/CCTV or perform AI traffic detection.
 - Current road condition is based on the latest valid officer report. Expired observations are excluded from current condition but retained in history. A road with no current valid report is Unknown.
 - Incidents are independent records and do not automatically mark a road Blocked.
 - Payments are recorded manually. No online gateway or government enforcement-system integration exists.

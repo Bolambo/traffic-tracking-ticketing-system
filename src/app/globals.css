@@ -548,7 +548,11 @@ main :is(button, [role="button"]) {
   }
 
   .application-brand-title {
-    font-size: 0.95rem;
+    overflow: visible;
+    font-size: 0.76rem;
+    line-height: 1.1;
+    text-overflow: clip;
+    white-space: normal;
   }
 
   .application-brand-subtitle,

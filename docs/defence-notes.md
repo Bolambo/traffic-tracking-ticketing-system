@@ -15,7 +15,7 @@
 
 ## Short oral explanation
 
-Oscar is a modular monolith built with Next.js and Supabase. Supabase Auth identifies the user, while the linked profile supplies an active role. Server pages and actions check authorization, and PostgreSQL RLS/functions independently protect data. Traffic conditions come from timestamped officer reports; the database stores each report's validity and excludes expired reports from current conditions without deleting history. Tickets preserve the applicable fine snapshot. Payment insertion and ticket status update occur atomically. Audit records capture operational events and are protected from ordinary client modification.
+Traffic Tracking and Ticket System is a modular monolith built with Next.js and Supabase. Supabase Auth identifies the user, while the linked profile supplies an active role. Server pages and actions check authorization, and PostgreSQL RLS/functions independently protect data. Traffic conditions come from timestamped officer reports; the database stores each report's validity and excludes expired reports from current conditions without deleting history. Tickets preserve the applicable fine snapshot. Payment insertion and ticket status update occur atomically. Audit records capture operational events and are protected from ordinary client modification.
 
 ## Questions to prepare for
 

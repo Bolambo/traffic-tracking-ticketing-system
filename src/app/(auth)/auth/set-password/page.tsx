@@ -25,9 +25,9 @@ export default async function SetPasswordPage() {
     <main className="auth-layout">
       <section className="auth-card border border-slate-200 bg-white p-6 sm:p-9">
         <div className="auth-brand">
-          <span aria-hidden="true" className="auth-brand-mark">OS</span>
+          <span aria-hidden="true" className="auth-brand-mark">TT</span>
           <div>
-            <p className="auth-brand-name">OSCAR</p>
+            <p className="auth-brand-name">Traffic Tracking and Ticket System</p>
             <p className="auth-brand-detail">Traffic administration · Enugu</p>
           </div>
         </div>

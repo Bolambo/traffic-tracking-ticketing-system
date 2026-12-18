@@ -4,8 +4,8 @@ import "./globals.css";
 import "leaflet/dist/leaflet.css";
 
 export const metadata: Metadata = {
-  applicationName: "OSCAR Traffic Administration",
-  title: "OSCAR Traffic Administration",
+  applicationName: "Traffic Tracking and Ticket System",
+  title: "Traffic Tracking and Ticket System",
   description: "Traffic monitoring, incident, enforcement, finance and reporting operations for Enugu.",
 };
 

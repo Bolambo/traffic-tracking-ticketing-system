@@ -7,7 +7,7 @@ export function ReceiptDocument({ payment }: { payment: PaymentDisplayRow }) {
   return (
     <article className="print-sheet mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
       <header className="border-b-2 border-slate-900 pb-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-800">Oscar Project</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-800">Traffic Tracking and Ticket System</p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">Traffic fine payment receipt</h1>
         <p className="mt-3 break-all text-lg font-bold text-slate-900">{payment.receipt_reference}</p>
         <p className="mt-1 break-all text-sm text-slate-700">Payment reference: {payment.payment_reference}</p>

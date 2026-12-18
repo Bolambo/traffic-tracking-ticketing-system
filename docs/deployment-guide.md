@@ -29,7 +29,7 @@ The database permission scripts are transaction-wrapped and end in rollback. Use
 
 ## Vercel production configuration
 
-The owner confirms that the existing Vercel project is connected to the repository's `main` branch and is serving Oscar at [`https://traffic-tracking-ticketing-system.vercel.app`](https://traffic-tracking-ticketing-system.vercel.app). The repository has no local `.vercel` project link and a Vercel CLI is not available in this environment. Do not create another Vercel project or replace the existing environment configuration.
+The owner confirms that the existing Vercel project is connected to the repository's `main` branch and is serving Traffic Tracking and Ticket System at [`https://traffic-tracking-ticketing-system.vercel.app`](https://traffic-tracking-ticketing-system.vercel.app). The repository has no local `.vercel` project link and a Vercel CLI is not available in this environment. Do not create another Vercel project or replace the existing environment configuration.
 
 The owner-managed production configuration should continue to use:
 

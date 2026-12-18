@@ -53,7 +53,7 @@ Sign in through `/login` using that owner-approved test account. Use the SQL boo
 
 ## Disposable permission accounts
 
-The owner reported that the real Administrator → Traffic Officer invitation flow succeeded for John Aldric: invitation email received and accepted, password established, login succeeded, and Oscar displayed the Traffic Officer role with Active status. This does not establish live sign-in evidence for every role or live deactivation/logout behavior. The automated predicate/navigation tests and the recorded SQL permission test cover the relevant role/RLS rules. Do not use a real person's account for further tests without owner authorization. Use authorized accounts to verify:
+The owner reported that the real Administrator → Traffic Officer invitation flow succeeded for John Aldric: invitation email received and accepted, password established, login succeeded, and the application displayed the Traffic Officer role with Active status. This does not establish live sign-in evidence for every role or live deactivation/logout behavior. The automated predicate/navigation tests and the recorded SQL permission test cover the relevant role/RLS rules. Do not use a real person's account for further tests without owner authorization. Use authorized accounts to verify:
 
 - Active users can sign in; logout clears their session.
 - Unauthenticated requests to `/dashboard` and `/users` are redirected to `/login`.

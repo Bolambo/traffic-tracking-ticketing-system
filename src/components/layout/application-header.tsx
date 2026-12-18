@@ -14,9 +14,9 @@ export function ApplicationHeader({
     <header className="application-header print-hidden">
       <div className="application-header-inner">
         <div className="application-brand">
-          <div aria-hidden="true" className="application-brand-mark">OS</div>
+          <div aria-hidden="true" className="application-brand-mark">TT</div>
           <div className="application-brand-copy">
-            <p className="application-brand-title">OSCAR</p>
+            <p className="application-brand-title">Traffic Tracking and Ticket System</p>
             <p className="application-brand-subtitle">Traffic administration · Enugu</p>
           </div>
         </div>

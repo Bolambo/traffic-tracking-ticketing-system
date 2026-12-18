@@ -13,7 +13,7 @@ test("application shell provides desktop rail and an accessible role-aware mobil
     readFile(new URL("../../src/app/layout.tsx", import.meta.url), "utf8"),
   ]);
 
-  assert.match(header, /OSCAR/);
+  assert.match(header, /Traffic Tracking and Ticket System/);
   assert.match(header, /variant="mobile"/);
   assert.match(layout, /app-sidebar/);
   assert.match(layout, /variant="desktop"|<PrimaryNavigation items=\{navigation\}/);
@@ -35,6 +35,26 @@ test("application shell provides desktop rail and an accessible role-aware mobil
   assert.match(passwordSetup, /className="auth-layout"/);
   assert.match(passwordSetup, /className="auth-card/);
   assert.match(rootLayout, /viewportFit: "cover"/);
+});
+
+test("official application name is consistent in navigation, auth, metadata, tickets, and receipts", async () => {
+  const files = [
+    "../../src/components/layout/application-header.tsx",
+    "../../src/app/(auth)/login/page.tsx",
+    "../../src/app/(auth)/auth/set-password/page.tsx",
+    "../../src/app/layout.tsx",
+    "../../src/modules/tickets/components/ticket-document.tsx",
+    "../../src/modules/payments/components/receipt-document.tsx",
+  ];
+  const contents = await Promise.all(
+    files.map((path) => readFile(new URL(path, import.meta.url), "utf8")),
+  );
+  const officialName = "Traffic Tracking and Ticket System";
+
+  for (const content of contents) {
+    assert.match(content, new RegExp(officialName));
+    assert.doesNotMatch(content, /\bOSCAR(?:\s+Traffic Administration)?\b/);
+  }
 });
 
 test("small-screen layouts keep dashboard metrics, forms, tables, and maps within their containers", async () => {

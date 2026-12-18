@@ -1,4 +1,4 @@
-# Oscar Project user guide
+# Traffic Tracking and Ticket System user guide
 
 ## Sign in and navigation
 
@@ -40,5 +40,5 @@ Public registration is disabled. Accounts are invited and managed by an Administ
 - Road conditions are officer observations, not measured live traffic data.
 - Use only known, authorized road coordinates and real operational observations in normal use.
 - Use clearly labelled synthetic records only in an owner-approved demonstration environment.
-- Payments are manually recorded; Oscar has no payment gateway.
+- Payments are manually recorded; the system has no payment gateway.
 - If a page reports unavailable data, follow its message or contact an Administrator rather than entering invented information.

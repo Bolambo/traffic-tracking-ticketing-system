@@ -2,7 +2,7 @@
 
 ## Architecture
 
-Oscar is a single Next.js App Router modular monolith. TypeScript and Tailwind CSS implement the web application. Supabase provides PostgreSQL and Auth; OpenStreetMap tiles are rendered by Leaflet. Vercel is the approved web host. GitHub `main` is the source and deployment integration branch.
+Traffic Tracking and Ticket System is a single Next.js App Router modular monolith. TypeScript and Tailwind CSS implement the web application. Supabase provides PostgreSQL and Auth; OpenStreetMap tiles are rendered by Leaflet. Vercel is the approved web host. GitHub `main` is the source and deployment integration branch.
 
 ```mermaid
 flowchart LR

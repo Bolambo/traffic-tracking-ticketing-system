@@ -7,7 +7,7 @@ export function TicketDocument({ ticket, printable = false }: { ticket: TicketDi
   return (
     <article className={`print-sheet rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 ${printable ? "mx-auto max-w-3xl" : ""}`}>
       <header className="border-b-2 border-slate-900 pb-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-800">Oscar Project</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-800">Traffic Tracking and Ticket System</p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">Traffic violation ticket</h1>
         <p className="mt-2 break-all text-lg font-bold tracking-wide text-slate-900">{ticket.ticket_reference}</p>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
