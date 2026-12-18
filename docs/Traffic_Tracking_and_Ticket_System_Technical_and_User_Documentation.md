@@ -2,9 +2,9 @@
 
 ## Complete Technical and User Documentation
 
-**Demonstration location:** Enugu, Enugu State, Nigeria
-**Edition:** Project owner and academic handover
-**Prepared:** 18 December 2026
+**Demonstration location:** Enugu, Enugu State, Nigeria\
+**Edition:** Project owner and academic handover\
+**Prepared:** 18 December 2026\
 **Roadmap baseline:** Approved Implementation Roadmap v1.0
 
 This manual describes the application and database represented by the repository at this edition. It distinguishes implemented behavior from owner-reported live checks and from checks that could not be independently repeated in this environment. It is not a substitute for the approved roadmap, security review or owner-managed provider configuration.
@@ -422,5 +422,3 @@ The reviewed project documents do not establish a specific Supabase backup reten
 - Confirm deployment status and role-based smoke checks after each production change.
 - Preserve the migration ledger and phase approval/commit history.
 - Use the companion `Traffic_Tracking_and_Ticket_System_Project_Defence_Guide.pdf` for presentation preparation.
-
-\n

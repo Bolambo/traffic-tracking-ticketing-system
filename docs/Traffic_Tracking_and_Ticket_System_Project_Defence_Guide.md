@@ -2,8 +2,8 @@
 
 ## Academic Project Defence Guide
 
-**Demonstration location:** Enugu, Enugu State, Nigeria
-**Prepared:** 18 December 2026
+**Demonstration location:** Enugu, Enugu State, Nigeria\
+**Prepared:** 18 December 2026\
 **Governing baseline:** Approved Implementation Roadmap v1.0
 
 Use this guide to explain the system as built. Keep the distinction between owner-confirmed workflows, automated checks and unavailable production checks clear. Do not invent road conditions, fines, records or test outcomes.
@@ -316,5 +316,3 @@ Traffic Tracking and Ticket System demonstrates an integrated, role-controlled t
 - `docs/project-charter.md`, `docs/engineering-standard.md`, `docs/decision-log.md` and `docs/phase-status.md`.
 - `docs/system-architecture.md`, `docs/security-and-permissions.md`, `docs/user-guide.md`, `docs/deployment-guide.md`, `docs/known-limitations.md` and `docs/academic-demonstration.md`.
 - Version-controlled SQL in `supabase/migrations/` and permission scripts in `supabase/tests/`.
-
-\n
