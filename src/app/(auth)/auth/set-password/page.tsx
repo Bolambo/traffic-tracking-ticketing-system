@@ -22,12 +22,16 @@ export default async function SetPasswordPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-5 py-12">
-      <section className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-sm sm:p-9">
-        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-blue-800">
-          Traffic Tracking and Ticketing
-        </p>
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-slate-950">Set your password</h1>
+    <main className="auth-layout">
+      <section className="auth-card border border-slate-200 bg-white p-6 sm:p-9">
+        <div className="auth-brand">
+          <span aria-hidden="true" className="auth-brand-mark">OS</span>
+          <div>
+            <p className="auth-brand-name">OSCAR</p>
+            <p className="auth-brand-detail">Traffic administration · Enugu</p>
+          </div>
+        </div>
+        <h1 className="auth-title text-2xl font-semibold tracking-tight text-slate-950">Set your password</h1>
         <p className="mt-2 text-sm leading-6 text-slate-600">
           Choose a password for your account. If it is inactive, an administrator must activate it before you can sign in.
         </p>

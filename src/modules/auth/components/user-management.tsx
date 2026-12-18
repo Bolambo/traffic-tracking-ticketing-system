@@ -103,7 +103,7 @@ export function UserManagement({ profiles }: { profiles: Profile[] }) {
         {profiles.length === 0 ? (
           <p className="px-5 py-8 text-sm text-slate-600">No account profiles are available.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div aria-label="Scrollable user account table" className="overflow-x-auto" role="region" tabIndex={0}>
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                 <tr><th className="px-5 py-3">Name and email</th><th className="px-5 py-3">Current access</th><th className="px-5 py-3">Update access</th></tr>

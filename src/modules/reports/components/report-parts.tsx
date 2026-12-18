@@ -38,7 +38,7 @@ export function ReportTable({ columns, rows, emptyMessage }: {
     if (format === "json") return <pre className="max-w-sm whitespace-pre-wrap break-words text-xs">{JSON.stringify(value, null, 2)}</pre>;
     return String(value).replaceAll("_", " ");
   };
-  return <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm"><table className="min-w-full divide-y divide-slate-200 text-left text-sm">
+  return <div aria-label="Scrollable report results" className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm" role="region" tabIndex={0}><table className="min-w-full divide-y divide-slate-200 text-left text-sm">
     <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600"><tr>{columns.map((column) => <th className="px-4 py-3 font-semibold" key={column.key}>{column.label}</th>)}</tr></thead>
     <tbody className="divide-y divide-slate-100">{rows.map((item, index) => { const row = item as Record<string, unknown>; return <tr className="align-top" key={String(row.id ?? `${index}`)}>{columns.map((column) => {
       const value = column.key === "ticket_reference" && typeof row.id === "string"

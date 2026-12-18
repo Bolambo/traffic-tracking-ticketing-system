@@ -193,7 +193,7 @@ export function DashboardScreen({ overview }: { overview: DashboardOverview }) {
 
       <section aria-label="Traffic and incident summary" className="space-y-4">
         <SectionHeading eyebrow="At a glance" title="Current network summary" detail="Unavailable data is kept separate from a verified count of zero." />
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 xl:grid-cols-4">
           {summaryMetrics.map(({ key, label, accent }) => (
             <DashboardMetricCard accent={accent} key={key} label={label} result={overview.metrics[key]} />
           ))}
@@ -286,7 +286,7 @@ export function DashboardScreen({ overview }: { overview: DashboardOverview }) {
 
       <section aria-label="Ticketing and payment summary" className="space-y-4">
         <SectionHeading eyebrow="Enforcement and finance" title="Ticketing summary" detail="Ticket status and payment totals come from saved records. Detailed financial reports follow in Phase 9." />
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 xl:grid-cols-4">
           <DashboardMetricCard label="Total tickets" result={overview.metrics.totalTickets} />
           <DashboardMetricCard label="Paid tickets" result={overview.metrics.paidTickets} />
           <DashboardMetricCard label="Unpaid tickets" result={overview.metrics.unpaidTickets} />

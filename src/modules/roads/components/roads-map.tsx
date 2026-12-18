@@ -177,7 +177,7 @@ export function RoadsMap({
       <div className="relative">
         <div
           aria-label="Map of saved road locations"
-          className="h-[26rem] w-full rounded-2xl border border-slate-200 bg-slate-100"
+          className="road-map-canvas h-[26rem] w-full rounded-2xl border border-slate-200 bg-slate-100"
           ref={containerRef}
           role="region"
         />

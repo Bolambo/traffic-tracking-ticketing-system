@@ -29,16 +29,16 @@ The database permission scripts are transaction-wrapped and end in rollback. Use
 
 ## Vercel production configuration
 
-The approved architecture deploys the existing GitHub `main` branch to Vercel and keeps Supabase as the database/Auth provider. The repository itself has no `.vercel` project link or Vercel project configuration. A Vercel CLI was not available in the local environment; do not assume a deployment URL or GitHub integration exists.
+The owner confirms that the existing Vercel project is connected to the repository's `main` branch and is serving Oscar at [`https://traffic-tracking-ticketing-system.vercel.app`](https://traffic-tracking-ticketing-system.vercel.app). The repository has no local `.vercel` project link and a Vercel CLI is not available in this environment. Do not create another Vercel project or replace the existing environment configuration.
 
-When the owner connects the existing GitHub repository `Bolambo/traffic-tracking-ticketing-system` to its Vercel project:
+The owner-managed production configuration should continue to use:
 
-1. Select the existing repository, `main` as Production Branch, and the Next.js framework preset. Use the Node version accepted by `package.json` (`^22.13.0 || >=24.0.0`).
-2. In Vercel's secure Environment Variables UI, set production `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `APP_BASE_URL`. Use the owner's existing secure project values; do not add secrets to Git or chat. Keep the service-role key server-only.
-3. Set `APP_BASE_URL` to the canonical HTTPS production origin Vercel assigns or the owner-approved domain. In Supabase Auth, allow exactly `${APP_BASE_URL}/auth/callback` as a redirect URL. Do not change Auth security configuration without owner review.
-4. Verify the already-applied twelve migration versions against the owner-provided migration record. Do not rerun or reset migrations as part of deployment.
-5. Deploy using the connected GitHub workflow. Record the immutable deployment URL and production alias after Vercel reports Ready.
-6. Run the smoke checklist below, using authorized role accounts and non-destructive workflows. Do not record a payment or create/delete accounts merely for smoke testing.
+1. GitHub repository `Bolambo/traffic-tracking-ticketing-system`, with `main` as the production branch and the Next.js framework preset. Use the Node version accepted by `package.json` (`^22.13.0 || >=24.0.0`).
+2. Existing production variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `APP_BASE_URL`. Keep existing values in Vercel's secure UI; never print or commit them. The service-role key remains server-only.
+3. `APP_BASE_URL` should be the canonical HTTPS production origin. The corresponding Supabase Auth callback must be allowed. Do not change either setting unless a concrete mismatch is found and the owner authorizes the change.
+4. The owner-provided migration evidence records all twelve applied versions. Do not rerun or reset migrations as part of deployment.
+5. A push to `main` should invoke the existing GitHub/Vercel integration. Verify Vercel reports Ready and record its deployment URL before production smoke checks.
+6. Run the smoke checklist below using authorized accounts and non-destructive workflows. Do not record a payment or create/delete accounts merely for smoke testing.
 
 ## Production smoke checklist
 
@@ -53,4 +53,4 @@ When the owner connects the existing GitHub repository `Bolambo/traffic-tracking
 
 ## Current Phase 10 deployment status
 
-The repository and existing local environment have been inspected, but no Vercel project is linked or discoverable in the local workspace, and no production URL or secure Vercel environment is accessible to this execution. Production environment variables and the matching Supabase callback allowlist are therefore not verified. The owner needs to connect or identify the existing Vercel project and configure its variables securely before deployment and live smoke tests can be completed. No production database or security setting was changed.
+The owner supplied the production URL and confirmed that the existing Vercel/GitHub connection is working. In this execution the browser host was unavailable and a direct HTTPS request failed to connect, so the production page, Vercel Ready state, role restrictions and responsive rendering could not be independently verified. No Vercel or Supabase settings, environment variables, database objects or production records were changed.

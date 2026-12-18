@@ -2,7 +2,7 @@
 
 ## Sign in and navigation
 
-Open the application URL supplied by the project owner and sign in at `/login` with an administrator-provisioned account. Navigation reflects the account role. Use **Sign out** to end the session. Inactive accounts cannot continue into protected pages; contact an Administrator to confirm account status.
+Open the owner-provided production application at `https://traffic-tracking-ticketing-system.vercel.app` (or the approved local URL) and sign in at `/login` with an administrator-provisioned account. Navigation reflects the account role. On mobile and tablet, use the menu button to open role-specific navigation; Escape closes the menu. Use **Sign out** to end the session. Inactive accounts cannot continue into protected pages; contact an Administrator to confirm account status.
 
 Public registration is disabled. Accounts are invited and managed by an Administrator.
 
